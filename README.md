@@ -134,7 +134,7 @@ Node.js（推奨 v20 以上）がインストールされた環境で以下を�
 # 1. 依存パッケージのインストール
 npm install
 
-# 2. 開発サーバーの起動 (http://localhost:3000)
+# 2. 開発サーバーの起動 (http://127.0.0.1:3000 — ローカルからのアクセスのみ許可)
 npm run dev
 
 # 3. TypeScript の型チェック
@@ -143,9 +143,60 @@ npm run lint
 # 4. 本番用ビルド (dist/ へ出力)
 npm run build
 
-# 5. 本番ビルドのローカルプレビュー
+# 5. 本番ビルドのローカルプレビュー (http://127.0.0.1:3000 — ローカルからのアクセスのみ許可)
 npm run preview
 ```
+
+> **ローカル環境のアクセス制限について**: ローカル実行時（`npm run dev` / `npm run preview`）は、Vite サーバーのバインド先が `127.0.0.1`（ループバック）に限定され、`allowedHosts`（`localhost` / `127.0.0.1` / `[::1]`）およびアクセス制御ミドルウェアにより、ローカル以外からの接続は `403 Forbidden` で拒否されます。
+
+### 外部からアクセスさせるための設定方法
+
+同一 LAN 内のスマートフォン・別 PC から動作確認したい場合や、独自ドメイン / リバースプロキシ経由で公開したい場合は、以下のいずれかの手順で外部アクセスを明示的に許可します。
+
+#### 1. 環境変数で一時的に外部アクセスを許可する（推奨）
+
+`ALLOW_EXTERNAL_ACCESS=true` を指定して起動すると、バインド先が `0.0.0.0` に切り替わり、ローカル限定ガードが解除されます。
+
+```bash
+# macOS / Linux (開発サーバー)
+ALLOW_EXTERNAL_ACCESS=true npm run dev
+
+# macOS / Linux (本番ビルドのプレビュー)
+ALLOW_EXTERNAL_ACCESS=true npm run preview
+
+# Windows (PowerShell)
+$env:ALLOW_EXTERNAL_ACCESS="true"; npm run dev
+```
+
+特定のホスト名・IP アドレスのみ許可したい場合は、`ALLOWED_HOSTS` にカンマ区切りで指定してください（DNS リバインディング対策になります）。
+
+```bash
+ALLOW_EXTERNAL_ACCESS=true ALLOWED_HOSTS="192.168.1.20,dev.example.com" npm run dev
+```
+
+起動後、ホストマシンのローカル IP アドレスを確認し、外部端末のブラウザから `http://<ホストのIPアドレス>:3000` へアクセスします。
+
+#### 2. 本番公開（静的ファイル配信・リバースプロキシ経由）
+
+インターネットへ恒常的に公開する場合は、開発サーバー（`npm run dev`）ではなく、`npm run build` で生成された `dist/` を Nginx や Cloudflare Pages / Vercel などの静的ホスティングまたはリバースプロキシで配信してください。
+
+```nginx
+server {
+    listen 80;
+    server_name php-craft.example.com;
+    root /var/www/php-craft/dist;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
+```
+
+#### 3. ファイアウォール・Docker / PHP 学習環境側の設定ポイント
+- **OS ファイアウォール**: 外部端末からポート `3000`（または `80` / `443`）へ到達できるよう、macOS ファイアウォール / Windows Defender ファイアウォール / Ubuntu `ufw` で対象ポートの受信を許可してください。
+- **学習用 Docker (`compose.yaml`)**: アプリ内の Docker ガイドは安全のため `127.0.0.1:8000:8000` を記載しています。LAN 内からアクセスさせたい場合のみ `ports` を `"8000:8000"` に変更してください。
+- **PHP ビルトインサーバー**: ローカル確認時は `php -S localhost:8000 -t public`、LAN 内共有時は `php -S 0.0.0.0:8000 -t public` を使用します（本番環境では使用しないでください）。
 
 ---
 

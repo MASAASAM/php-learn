@@ -106,7 +106,8 @@ export const SETUP_PLATFORM_GUIDES: Record<
       {
         title: '1. compose.yaml の作成',
         description: 'プロジェクト直下に compose.yaml を作成し、PHP-FPMとNginxコンテナを定義します。',
-        command: `services:\n  app:\n    image: php:8.3-cli\n    working_dir: /var/www/html\n    volumes:\n      - ./:/var/www/html\n    ports:\n      - "8000:8000"\n    command: php -S 0.0.0.0:8000 -t public`,
+        command: `services:\n  app:\n    image: php:8.3-cli\n    working_dir: /var/www/html\n    volumes:\n      - ./:/var/www/html\n    ports:\n      - "127.0.0.1:8000:8000"\n    command: php -S 0.0.0.0:8000 -t public`,
+        note: '127.0.0.1:8000:8000 と指定することで、ホストOSのローカルからのアクセスのみを許可します。',
       },
       {
         title: '2. コンテナの起動とアクセス確認',
