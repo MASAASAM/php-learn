@@ -3,13 +3,11 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import type { IncomingMessage, ServerResponse } from 'http';
 import path from 'path';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 const isCloudRuntime = Boolean(
   process.env.K_SERVICE || process.env.CLOUD_RUN_TIMEOUT_SECONDS
 );
-const allowExternalAccess =
-  isCloudRuntime || process.env.ALLOW_EXTERNAL_ACCESS === 'true';
 
 const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 
@@ -18,7 +16,7 @@ function isLoopbackRequest(req: IncomingMessage): boolean {
   return LOOPBACK_ADDRESSES.has(remote);
 }
 
-function localOnlyAccessGuard(): Plugin {
+function localOnlyAccessGuard(allowExternalAccess: boolean): Plugin {
   const middleware = (
     req: IncomingMessage,
     res: ServerResponse,
@@ -48,28 +46,46 @@ function localOnlyAccessGuard(): Plugin {
   };
 }
 
-function resolveAllowedHosts(): true | string[] {
-  if (isCloudRuntime) {
-    return true;
-  }
-  if (allowExternalAccess) {
-    const customHosts = process.env.ALLOWED_HOSTS?.split(',')
-      .map((h) => h.trim())
-      .filter(Boolean);
-    return customHosts && customHosts.length > 0 ? customHosts : true;
-  }
-  return ['localhost', '127.0.0.1', '[::1]'];
+function parsePort(raw: string | undefined, fallback: number): number {
+  if (!raw) return fallback;
+  const parsed = Number(raw);
+  return Number.isInteger(parsed) && parsed > 0 && parsed <= 65535
+    ? parsed
+    : fallback;
 }
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+
+  const allowExternalAccess =
+    isCloudRuntime ||
+    (process.env.ALLOW_EXTERNAL_ACCESS ?? env.ALLOW_EXTERNAL_ACCESS) === 'true';
+
+  const port = isCloudRuntime
+    ? parsePort(process.env.DEFAULT_APP_PORT, 3000)
+    : parsePort(process.env.PORT ?? env.PORT, 3000);
+
   const host = allowExternalAccess ? '0.0.0.0' : '127.0.0.1';
-  const allowedHosts: true | string[] = resolveAllowedHosts();
+
+  const rawAllowedHosts = process.env.ALLOWED_HOSTS ?? env.ALLOWED_HOSTS;
+  const customHosts = rawAllowedHosts
+    ?.split(',')
+    .map((h) => h.trim())
+    .filter(Boolean);
+
+  const allowedHosts: true | string[] = isCloudRuntime
+    ? true
+    : allowExternalAccess
+    ? customHosts && customHosts.length > 0
+      ? customHosts
+      : true
+    : ['localhost', '127.0.0.1', '[::1]'];
 
   return {
     plugins: [
       react(),
       tailwindcss(),
-      localOnlyAccessGuard(),
+      localOnlyAccessGuard(allowExternalAccess),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -102,7 +118,7 @@ export default defineConfig(() => {
     },
     server: {
       host,
-      port: 3000,
+      port,
       allowedHosts,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
@@ -112,7 +128,7 @@ export default defineConfig(() => {
     },
     preview: {
       host,
-      port: 3000,
+      port,
       allowedHosts,
     },
   };
