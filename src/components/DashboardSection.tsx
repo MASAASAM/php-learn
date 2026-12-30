@@ -9,7 +9,6 @@ import {
   ALL_LEARNING_MODULES,
   ASSETS,
 } from '../data/phpContent';
-import { QUIZ_CATEGORY_LABELS } from '../data/quizData';
 import type {
   AppSection,
   CurriculumTrack,
@@ -24,7 +23,7 @@ interface DashboardSectionProps {
 }
 
 const TRACK_META: Array<{
-  key: 'setup' | 'syntax' | 'api' | 'frameworks';
+  key: 'setup' | 'syntax' | 'api' | 'performance' | 'frameworks';
   title: string;
   description: string;
   section: AppSection;
@@ -51,8 +50,15 @@ const TRACK_META: Array<{
     subTrack: 'api',
   },
   {
+    key: 'performance',
+    title: '04. アンチパターンとコンパイラ最適化',
+    description: '変数名重複・深いネストなど言語共通の悪い設計、性能劣化、OPcache最適化の真実',
+    section: 'curriculum',
+    subTrack: 'performance',
+  },
+  {
     key: 'frameworks',
-    title: '04. 主要フレームワーク比較',
+    title: '05. 主要フレームワーク比較',
     description: 'Laravel、Symfony、CakePHP、Slim、CodeIgniter 4',
     section: 'frameworks',
   },
@@ -71,12 +77,7 @@ export function DashboardSection({
   ).length;
   const overallPercent =
     totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
-
-  const avgQuizScore = useMemo(() => {
-    if (progress.quizAttempts.length === 0) return null;
-    const sum = progress.quizAttempts.reduce((acc, a) => acc + a.percentage, 0);
-    return Math.round(sum / progress.quizAttempts.length);
-  }, [progress.quizAttempts]);
+  const remainingCount = Math.max(0, totalModules - completedCount);
 
   const nextRecommendedModules = useMemo(() => {
     return ALL_LEARNING_MODULES.filter(
@@ -99,7 +100,7 @@ export function DashboardSection({
               環境構築からAPI・フレームワークまで、手を動かして学ぶPHP
             </h1>
             <p className="text-base text-slate-600 leading-relaxed max-w-xl">
-              インストール手順、php.ini設計、モダンPHP文法、REST API連携、主要5フレームワーク比較に加え、ブラウザ上で即座に動くPHPサンドボックスと自動採点クイズをひとつに統合しました。
+              インストール手順、php.ini設計、モダンPHP文法、REST API連携、アンチパターン対策、主要5フレームワーク比較に加え、ブラウザ上で即座に動くPHPサンドボックスをひとつに統合しました。
             </p>
           </div>
 
@@ -109,7 +110,7 @@ export function DashboardSection({
               onClick={() =>
                 resumeTarget
                   ? onNavigate(resumeTarget.targetSection, resumeTarget.subTrack)
-                  : onNavigate('quiz')
+                  : onNavigate('sandbox')
               }
               className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition-colors cursor-pointer whitespace-nowrap shrink-0 min-h-[44px]"
             >
@@ -118,7 +119,7 @@ export function DashboardSection({
                   ? '環境構築から学習を始める'
                   : resumeTarget
                   ? '次のレッスンへ進む'
-                  : '理解度クイズに挑戦する'}
+                  : 'サンドボックスで実践する'}
               </span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -174,12 +175,13 @@ export function DashboardSection({
         </div>
 
         <div className="p-6 space-y-1">
-          <p className="text-xs text-slate-500">クイズ平均正答率</p>
+          <p className="text-xs text-slate-500">残りモジュール</p>
           <p className="text-3xl font-bold text-slate-900 tabular-nums">
-            {avgQuizScore !== null ? `${avgQuizScore}%` : '--'}
+            {remainingCount}
+            <span className="text-base font-medium text-slate-400"> 件</span>
           </p>
-          <p className="text-xs text-slate-500 tabular-nums">
-            受験回数 {progress.quizAttempts.length} 回
+          <p className="text-xs text-slate-500">
+            {remainingCount === 0 ? 'すべて完了しました' : '5つの学習トラック'}
           </p>
         </div>
 
@@ -304,136 +306,51 @@ export function DashboardSection({
                 全カリキュラムを完了しました
               </p>
               <p className="text-xs text-slate-600">
-                理解度クイズで満点を目指したり、サンドボックスで自由なコードを書いてみましょう。
+                サンドボックスで自由なコードを書いて実践力をさらに磨きましょう。
               </p>
             </div>
           )}
         </section>
       </div>
 
-      {/* Recent Quiz History Table */}
-      <section className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">
-              クイズ受験履歴
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              自動採点された直近のスコア推移を確認できます。
-            </p>
-          </div>
+      {/* Inline Progress Reset Bar */}
+      <section className="bg-white rounded-xl border border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <span>
+          学習進捗はこのブラウザに自動保存されています。
+        </span>
+        {!confirmReset ? (
           <button
             type="button"
-            onClick={() => onNavigate('quiz')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-auto"
+            onClick={() => setConfirmReset(true)}
+            className="inline-flex items-center gap-1.5 text-slate-500 hover:text-red-700 transition-colors cursor-pointer"
           >
-            <span>クイズに挑戦する</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>学習履歴をリセット</span>
           </button>
-        </div>
-
-        {progress.quizAttempts.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[540px]">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500">
-                  <th className="py-3 pr-4">実施日時</th>
-                  <th className="py-3 px-4">出題分野</th>
-                  <th className="py-3 px-4 text-right">正解数</th>
-                  <th className="py-3 pl-4 text-right">正答率</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {progress.quizAttempts.slice(0, 8).map((attempt) => {
-                  const dateLabel = new Date(attempt.dateIso).toLocaleString(
-                    'ja-JP',
-                    {
-                      month: '2-digit',
-                      day: '2-digit',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }
-                  );
-                  return (
-                    <tr key={attempt.id}>
-                      <td className="py-3 pr-4 font-mono text-xs text-slate-500 tabular-nums">
-                        {dateLabel}
-                      </td>
-                      <td className="py-3 px-4 font-medium text-slate-900">
-                        {QUIZ_CATEGORY_LABELS[attempt.category]}
-                      </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-700">
-                        {attempt.correct} / {attempt.total}
-                      </td>
-                      <td className="py-3 pl-4 text-right font-mono font-semibold tabular-nums">
-                        <span
-                          className={
-                            attempt.percentage >= 80
-                              ? 'text-emerald-700'
-                              : attempt.percentage >= 50
-                              ? 'text-slate-900'
-                              : 'text-red-700'
-                          }
-                        >
-                          {attempt.percentage}%
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
         ) : (
-          <div className="py-10 text-center space-y-2 border border-dashed border-slate-200 rounded-lg bg-slate-50/70">
-            <p className="text-sm font-medium text-slate-700">
-              まだクイズの受験履歴がありません
-            </p>
-            <p className="text-xs text-slate-500">
-              「クイズ」セクションでPHP文法・関数・API・フレームワークの知識をチェックしてみましょう。
-            </p>
-          </div>
-        )}
-
-        {/* Inline Progress Reset */}
-        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-          <span>
-            学習進捗はこのブラウザに自動保存されています。
-          </span>
-          {!confirmReset ? (
+          <div className="flex items-center gap-2">
+            <span className="text-red-700 font-medium">
+              本当にすべて初期化しますか？
+            </span>
             <button
               type="button"
-              onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1.5 text-slate-500 hover:text-red-700 transition-colors cursor-pointer"
+              onClick={() => {
+                onResetProgress();
+                setConfirmReset(false);
+              }}
+              className="px-2.5 py-1 rounded bg-red-600 text-white font-medium hover:bg-red-700 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>学習履歴をリセット</span>
+              初期化する
             </button>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span className="text-red-700 font-medium">
-                本当にすべて初期化しますか？
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  onResetProgress();
-                  setConfirmReset(false);
-                }}
-                className="px-2.5 py-1 rounded bg-red-600 text-white font-medium hover:bg-red-700 cursor-pointer"
-              >
-                初期化する
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="px-2.5 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
-              >
-                キャンセル
-              </button>
-            </div>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => setConfirmReset(false)}
+              className="px-2.5 py-1 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+            >
+              キャンセル
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

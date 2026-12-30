@@ -12,8 +12,10 @@ import {
   ASSETS,
   SYNTAX_LESSONS,
 } from '../data/phpContent';
+import { PERFORMANCE_MODULES } from '../data/performanceContent';
 import type { CurriculumTrack } from '../types/learning';
 import { CodeBlock } from './CodeBlock';
+import { PerformanceGuideView } from './PerformanceGuideView';
 import { SafeImage } from './SafeImage';
 
 interface CurriculumSectionProps {
@@ -334,6 +336,9 @@ echo json_encode(['created' => true, 'data' => $input], JSON_UNESCAPED_UNICODE);
   const apiDoneCount = API_LESSONS.filter((a) =>
     completedIds.includes(a.id)
   ).length;
+  const perfDoneCount = PERFORMANCE_MODULES.filter((p) =>
+    completedIds.includes(p.id)
+  ).length;
 
   return (
     <div className="space-y-10">
@@ -341,31 +346,35 @@ echo json_encode(['created' => true, 'data' => $input], JSON_UNESCAPED_UNICODE);
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-slate-200">
         <div className="max-w-2xl space-y-3">
           <p className="text-xs font-medium text-indigo-600">
-            第2章 · モダンPHP文法とAPI実践
+            第2章 · モダンPHP文法・API・パフォーマンス実践
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
             {activeTrack === 'syntax'
               ? 'PHP 8 基礎文法と組み込み関数'
-              : 'Web API の利用方法と REST 構築'}
+              : activeTrack === 'api'
+              ? 'Web API の利用方法と REST 構築'
+              : 'アンチパターン・性能劣化とコンパイラ最適化'}
           </h1>
           <p className="text-base text-slate-600 leading-relaxed">
             {activeTrack === 'syntax'
               ? '変数・配列・match式・アロー関数・オブジェクト指向・セキュリティまで、すべてのコード例をそのままブラウザ内サンドボックスで実行できます。'
-              : '外部APIを呼び出すクライアント実装（cURL / Guzzle）から、PHP自身がJSONを返すREST APIサーバーの設計までを対話シミュレータ付きで学びます。'}
+              : activeTrack === 'api'
+              ? '外部APIを呼び出すクライアント実装（cURL / Guzzle）から、PHP自身がJSONを返すREST APIサーバーの設計までを対話シミュレータ付きで学びます。'
+              : '変数名重複や深いネストなど言語を問わないプログラミング共通のアンチパターン、現在も確実に処理が重くなる実装、そして現代のPHP 8コンパイラやOPcacheが自動最適化してくれる例を体系的に学びます。'}
           </p>
         </div>
 
         <div
           role="tablist"
           aria-label="学習トラック切替"
-          className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start lg:self-auto"
+          className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start lg:self-auto"
         >
           <button
             role="tab"
             type="button"
             aria-selected={activeTrack === 'syntax'}
             onClick={() => onTrackChange('syntax')}
-            className={`px-4 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               activeTrack === 'syntax'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -378,13 +387,26 @@ echo json_encode(['created' => true, 'data' => $input], JSON_UNESCAPED_UNICODE);
             type="button"
             aria-selected={activeTrack === 'api'}
             onClick={() => onTrackChange('api')}
-            className={`px-4 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
               activeTrack === 'api'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            API連携・REST構築 ({apiDoneCount}/{API_LESSONS.length})
+            API連携・REST ({apiDoneCount}/{API_LESSONS.length})
+          </button>
+          <button
+            role="tab"
+            type="button"
+            aria-selected={activeTrack === 'performance'}
+            onClick={() => onTrackChange('performance')}
+            className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+              activeTrack === 'performance'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            悪い実装・最適化 ({perfDoneCount}/{PERFORMANCE_MODULES.length})
           </button>
         </div>
       </div>
@@ -510,8 +532,13 @@ echo json_encode(['created' => true, 'data' => $input], JSON_UNESCAPED_UNICODE);
             </div>
           </article>
         </div>
+      ) : activeTrack === 'performance' ? (
+        <PerformanceGuideView
+          completedIds={completedIds}
+          onToggleComplete={onToggleComplete}
+          onOpenSandboxWithCode={onOpenSandboxWithCode}
+        />
       ) : (
-        /* TRACK B: API Usage & REST Server Construction */
         <div className="space-y-12">
           {/* Architecture Visual Banner */}
           <div className="bg-white rounded-xl border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">

@@ -2458,8 +2458,27 @@ class Evaluator {
       case 'floatval': return toNumber(a0);
       case 'strval': return toStringVal(a0);
 
+      case 'array_flip': {
+        const res = new PhpArray();
+        if (a0 instanceof PhpArray) {
+          for (const [k, v] of a0.entries.entries()) {
+            const nextKey = typeof v === 'number' ? v : toStringVal(v);
+            res.set(nextKey, k);
+          }
+        }
+        return res;
+      }
+
       // Date / Time
       case 'time': return Math.floor(Date.now() / 1000);
+      case 'microtime': {
+        const asFloat = toBool(a0);
+        const nowSec = performance.now() / 1000;
+        if (asFloat) return nowSec;
+        const sec = Math.floor(nowSec);
+        const frac = (nowSec - sec).toFixed(8);
+        return `${frac} ${sec}`;
+      }
       case 'date': {
         const fmt = toStringVal(a0);
         const ts = a1 !== null ? toNumber(a1) * 1000 : Date.now();

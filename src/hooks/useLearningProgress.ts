@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AppSection, LearningProgress, QuizAttempt, QuizCategory } from '../types/learning';
+import type { AppSection, LearningProgress } from '../types/learning';
 
 const STORAGE_KEY = 'php_craft_learning_progress_v1';
 
+const VALID_SECTIONS: ReadonlyArray<AppSection> = [
+  'dashboard',
+  'setup',
+  'curriculum',
+  'frameworks',
+  'sandbox',
+];
+
 const DEFAULT_PROGRESS: LearningProgress = {
   completedIds: [],
-  quizAttempts: [],
   sandboxRuns: 0,
   lastVisitedSection: 'dashboard',
   lastActivityIso: null,
@@ -16,11 +23,15 @@ function readInitialProgress(): LearningProgress {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<LearningProgress>;
+    const savedSection = parsed.lastVisitedSection;
+    const lastVisitedSection: AppSection =
+      savedSection && VALID_SECTIONS.includes(savedSection)
+        ? savedSection
+        : 'dashboard';
     return {
       completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
-      quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : [],
       sandboxRuns: typeof parsed.sandboxRuns === 'number' ? parsed.sandboxRuns : 0,
-      lastVisitedSection: parsed.lastVisitedSection ?? 'dashboard',
+      lastVisitedSection,
       lastActivityIso: parsed.lastActivityIso ?? null,
     };
   } catch {
@@ -64,26 +75,6 @@ export function useLearningProgress() {
     });
   }, []);
 
-  const recordQuizAttempt = useCallback(
-    (category: QuizCategory | 'all', correct: number, total: number) => {
-      const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
-      const attempt: QuizAttempt = {
-        id: `quiz_${Date.now()}`,
-        dateIso: new Date().toISOString(),
-        category,
-        correct,
-        total,
-        percentage,
-      };
-      setProgress((prev) => ({
-        ...prev,
-        quizAttempts: [attempt, ...prev.quizAttempts].slice(0, 30),
-        lastActivityIso: new Date().toISOString(),
-      }));
-    },
-    []
-  );
-
   const incrementSandboxRuns = useCallback(() => {
     setProgress((prev) => ({
       ...prev,
@@ -115,7 +106,6 @@ export function useLearningProgress() {
     progress,
     toggleComplete,
     markComplete,
-    recordQuizAttempt,
     incrementSandboxRuns,
     setLastVisited,
     resetProgress,

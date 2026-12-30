@@ -1,4 +1,5 @@
 import type { LearningModuleItem } from '../types/learning';
+import { PERFORMANCE_MODULES } from './performanceContent';
 
 export const ASSETS = {
   heroStudio: '/src/assets/images/hero_php_studio_1798493619466.jpg',
@@ -1034,6 +1035,15 @@ export const ALL_LEARNING_MODULES: LearningModuleItem[] = [
     level: a.direction,
     targetSection: 'curriculum' as const,
     subTrack: 'api' as const,
+  })),
+  ...PERFORMANCE_MODULES.map((p) => ({
+    id: p.id,
+    track: 'performance' as const,
+    title: p.title,
+    duration: p.duration,
+    level: p.level,
+    targetSection: 'curriculum' as const,
+    subTrack: 'performance' as const,
   })),
   ...PHP_FRAMEWORKS.map((fw) => ({
     id: fw.id,

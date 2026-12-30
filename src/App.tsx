@@ -3,7 +3,6 @@ import { Menu, Play, X } from 'lucide-react';
 import { CurriculumSection } from './components/CurriculumSection';
 import { DashboardSection } from './components/DashboardSection';
 import { FrameworksSection } from './components/FrameworksSection';
-import { QuizSection } from './components/QuizSection';
 import { SandboxSection } from './components/SandboxSection';
 import { SetupSection } from './components/SetupSection';
 import { useLearningProgress } from './hooks/useLearningProgress';
@@ -14,14 +13,12 @@ const NAV_LINKS: Array<{ id: AppSection; label: string }> = [
   { id: 'setup', label: '環境構築' },
   { id: 'curriculum', label: '文法・API' },
   { id: 'frameworks', label: 'フレームワーク' },
-  { id: 'quiz', label: 'クイズ' },
 ];
 
 export default function App() {
   const {
     progress,
     toggleComplete,
-    recordQuizAttempt,
     incrementSandboxRuns,
     setLastVisited,
     resetProgress,
@@ -73,7 +70,7 @@ export default function App() {
             PHP Craft
           </button>
 
-          {/* Zone 2: 5 clean single-line text navigation links */}
+          {/* Zone 2: 4 clean single-line text navigation links */}
           <nav
             aria-label="メインナビゲーション"
             className="hidden md:flex items-center gap-6 text-sm font-medium"
@@ -187,13 +184,6 @@ export default function App() {
           <FrameworksSection
             completedIds={progress.completedIds}
             onToggleComplete={toggleComplete}
-          />
-        )}
-
-        {activeSection === 'quiz' && (
-          <QuizSection
-            onRecordAttempt={recordQuizAttempt}
-            onGoToDashboard={() => navigateTo('dashboard')}
           />
         )}
 

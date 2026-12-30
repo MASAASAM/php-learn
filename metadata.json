@@ -1,6 +1,6 @@
 {
   "name": "PHP Craft",
-  "description": "環境構築、基礎文法、API連携、主要フレームワーク、ブラウザ実行サンドボックス、理解度クイズと学習進捗ダッシュボードを備えたPHP総合学習Webアプリ。",
+  "description": "環境構築、基礎文法、API連携、アンチパターン対策、主要フレームワーク、ブラウザ実行サンドボックスと学習進捗ダッシュボードを備えたPHP総合学習Webアプリ。",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
