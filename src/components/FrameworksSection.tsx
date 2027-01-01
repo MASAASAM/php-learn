@@ -208,6 +208,14 @@ export function FrameworksSection({
               <p className="text-sm font-semibold text-slate-900 mt-1 font-mono tabular-nums">
                 {activeFramework.phpRequirement}
               </p>
+              <a
+                href={activeFramework.officialReleaseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-xs text-indigo-600 hover:text-indigo-700 underline underline-offset-4 mt-1.5"
+              >
+                公式リリース情報を見る →
+              </a>
             </div>
             <div>
               <p className="text-xs text-slate-500">ORM / テンプレート</p>

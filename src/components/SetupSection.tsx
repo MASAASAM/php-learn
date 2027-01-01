@@ -109,9 +109,14 @@ opcache.validate_timestamps = ${envProfile === 'development' ? '1' : '0'}`;
               PHP は各リリース系統につき計4年間（アクティブ2年＋セキュリティ2年）サポートされます。新規環境は PHP 8.5（Ubuntu 26.04 LTS標準）または最新の PHP 8.6 を推奨します。
             </p>
           </div>
-          <span className="text-xs font-mono text-slate-500 shrink-0">
-            php.net/supported-versions.php
-          </span>
+          <a
+            href="https://www.php.net/supported-versions.php"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-mono text-indigo-600 hover:text-indigo-700 underline underline-offset-4 shrink-0"
+          >
+            一次情報: php.net/supported-versions.php
+          </a>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[720px]">

@@ -38,7 +38,7 @@ export const PHP_RELEASE_LIFECYCLE: PhpReleaseLifecycle[] = [
     statusLabel: 'アクティブサポート（最新）',
     activeUntil: '2028-12-31',
     securityUntil: '2030-12-31',
-    note: '部分関数適用(PFA)・clamp()・Time\\Duration・Io\\Poll を導入',
+    note: '部分関数適用 (PFA)・clamp() を導入',
   },
   {
     branch: 'PHP 8.5',
@@ -47,7 +47,7 @@ export const PHP_RELEASE_LIFECYCLE: PhpReleaseLifecycle[] = [
     statusLabel: 'アクティブサポート（推奨）',
     activeUntil: '2027-12-31',
     securityUntil: '2029-12-31',
-    note: 'Ubuntu 26.04 LTS標準搭載。パイプ演算子(|>)・URI拡張・array_first()追加',
+    note: 'Ubuntu 26.04 LTS標準搭載。パイプ演算子(|>)・URI拡張・array_first()/array_last()追加',
   },
   {
     branch: 'PHP 8.4',
@@ -56,7 +56,7 @@ export const PHP_RELEASE_LIFECYCLE: PhpReleaseLifecycle[] = [
     statusLabel: 'セキュリティ修正のみ',
     activeUntil: '2026-12-31 (終了)',
     securityUntil: '2028-12-31',
-    note: 'Property Hooks・非対称可視性・HTML5 DOMパーサー導入',
+    note: 'Property Hooks・非対称可視性・HTML5 DOMパーサー導入（E_STRICT非推奨）',
   },
   {
     branch: 'PHP 8.3',
@@ -94,8 +94,8 @@ export const SETUP_PLATFORM_GUIDES: Record<
     steps: [
       {
         title: '1. Homebrewの更新と最新安定版PHPのインストール',
-        description: 'Homebrewコアから最新の安定版PHPを導入します。特定バージョン（8.5 / 8.6）を固定したい場合は shivammathur/php タップを利用します。',
-        command: `# 最新安定版を導入する場合\nbrew update\nbrew install php\n\n# 特定バージョン（例: PHP 8.5）を明示指定する場合\nbrew tap shivammathur/php\nbrew install shivammathur/php/php@8.5`,
+        description: 'Homebrew公式フォーミュラ (formulae.brew.sh) のデフォルト php は最新の PHP 8.6 (8.6.1) です。PHP 8.5 など特定バージョンを固定したい場合は shivammathur/php タップを利用します。',
+        command: `# 最新安定版 (PHP 8.6) を導入する場合\nbrew update\nbrew install php\n\n# 特定バージョン（例: PHP 8.5）を明示指定する場合\nbrew tap shivammathur/php\nbrew install shivammathur/php/php@8.5`,
         note: 'Apple Silicon (M1/M2/M3/M4) 環境では /opt/homebrew/bin に配置されます。',
       },
       {
@@ -113,14 +113,14 @@ export const SETUP_PLATFORM_GUIDES: Record<
   },
   windows: {
     label: 'Windows (Winget / WSL2)',
-    subtitle: 'Windows標準のwingetで最新PHPを導入します（実務ではWSL2上のUbuntu 26.04 LTSやDockerも推奨）。',
+    subtitle: 'Microsoft公式のwingetパッケージまたはwindows.php.netからPHPを導入します（実務ではWSL2上のUbuntu 26.04 LTSやDockerも推奨）。',
     recommendedFor: 'Windows環境で素早くローカルPHPを動かしたい方',
     steps: [
       {
-        title: '1. Wingetで公式PHPパッケージとComposerをインストール',
-        description: 'PowerShellからMicrosoft公式パッケージマネージャ Winget を使用して最新のPHPとComposerを導入します。',
-        command: `# WingetでPHP本体とComposerを導入\nwinget install --id PHP.PHP\nwinget install --id Composer.Composer`,
-        note: '注意: 従来のXAMPP同梱版（PHP 8.2系）は2026年末でPHP 8.2がEOLとなったため、新規学習にはWinget版PHP・Laravel Herd・WSL2（Ubuntu 26.04 LTS）・Dockerの利用を推奨します。',
+        title: '1. WingetでPHPパッケージとComposerをインストール',
+        description: 'PowerShellから Winget (microsoft/winget-pkgs) で利用可能なPHPバージョンを確認し、PHP 8.5 等とComposerを導入します。',
+        command: `# 利用可能なPHPパッケージIDを確認\nwinget search PHP.PHP\n\n# PHP 8.5 と Composer を導入\nwinget install --id PHP.PHP.8.5\nwinget install --id Composer.Composer`,
+        note: '直接ZIPを取得する場合は公式 windows.php.net を利用できます。従来のXAMPP同梱版（PHP 8.2系）は2026年末でPHP 8.2がEOLとなったため、Winget・WSL2（Ubuntu 26.04 LTS）・Dockerの利用を推奨します。',
       },
       {
         title: '2. インストール確認とphp.iniの配置確認',
@@ -137,25 +137,25 @@ export const SETUP_PLATFORM_GUIDES: Record<
   },
   linux: {
     label: 'Linux (Ubuntu 26.04 LTS / APT)',
-    subtitle: '最新LTSのUbuntu 26.04 LTSではPHP 8.5が標準搭載されています。別バージョンが必要な場合は packages.sury.org を利用します。',
+    subtitle: '最新LTSのUbuntu 26.04 LTS (Resolute) の標準リポジトリにはPHP 8.5が含まれています。別系統が必要な場合は packages.sury.org を利用します。',
     recommendedFor: 'WSL2 (Windows Subsystem for Linux) や本番Linuxサーバー構築向け',
     steps: [
       {
         title: '1. Ubuntu 26.04 LTS 標準リポジトリからPHP 8.5と拡張を導入',
-        description: 'Ubuntu 26.04 LTS（2031年5月まで標準サポート）の公式リポジトリから、PHP 8.5本体と実務必須の拡張モジュールを一括導入します。',
+        description: 'Ubuntu 26.04 LTS（標準サポート2031年5月末まで）の公式リポジトリから、デフォルトの PHP 8.5 本体と必須拡張を一括導入します。',
         command: `sudo apt update\nsudo apt install -y php php-cli php-mbstring php-curl \\\n  php-intl php-xml php-zip php-mysql php-sqlite3`,
-        note: 'Ubuntu 26.04 LTS では追加リポジトリ不要で PHP 8.5 がそのまま導入されます。',
+        note: 'packages.ubuntu.com (resolute) の php メタパッケージは php8.5 を参照するため、追加リポジトリ不要で導入できます。',
       },
       {
         title: '2. （任意）PHP 8.6 など別バージョンを共存させたい場合',
-        description: '最新の PHP 8.6 や複数バージョンを共存させる場合は、非推奨となった旧 Launchpad PPA (ppa:ondrej/php) ではなく、公式移行先の packages.sury.org リポジトリを利用します。',
-        command: `# packages.sury.org/php の案内手順に従ってリポジトリ登録後\nsudo apt update\nsudo apt install -y php8.6 php8.6-cli php8.6-mbstring php8.6-curl \\\n  php8.6-intl php8.6-xml php8.6-zip php8.6-mysql php8.6-sqlite3`,
-        note: 'Debian / Ubuntu 共通で packages.sury.org が最新メンテナ公式リポジトリとなっています。',
+        description: '最新の PHP 8.6 や複数バージョンを共存させる場合は、非推奨となった旧 Launchpad PPA (ppa:ondrej/php) ではなく、公式メンテナの packages.sury.org リポジトリを利用します。',
+        command: `# 1. 公式セットアップスクリプトの内容を確認してから実行（https://packages.sury.org/php/README.txt）\ncurl -sSLo /tmp/sury-setup.sh https://packages.sury.org/php/README.txt\nless /tmp/sury-setup.sh\nsudo bash /tmp/sury-setup.sh\n\n# 2. PHP 8.6 を導入\nsudo apt update\nsudo apt install -y php8.6 php8.6-cli php8.6-mbstring php8.6-curl \\\n  php8.6-intl php8.6-xml php8.6-zip php8.6-mysql php8.6-sqlite3`,
+        note: 'Debian / Ubuntu 共通で packages.sury.org/php が公式配布先となっています。',
       },
       {
-        title: '3. Composerのグローバルインストール',
-        description: '公式インストーラでComposer 2を導入し、/usr/local/bin に配置します。',
-        command: `curl -sS https://getcomposer.org/installer | php\nsudo mv composer.phar /usr/local/bin/composer\nphp -v && composer -V`,
+        title: '3. Composerのグローバルインストール（公式ハッシュ検証付き）',
+        description: 'getcomposer.org/download/ の公式手順に従い、インストーラの SHA-384 ハッシュを検証したうえで Composer 2 を /usr/local/bin に配置します。',
+        command: `# 最新の検証用ハッシュは https://getcomposer.org/download/ で確認してください\nphp -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"\n# 公式ページ記載の hash_file('sha384', 'composer-setup.php') 検証を実行後:\nphp composer-setup.php\nphp -r "unlink('composer-setup.php');"\nsudo mv composer.phar /usr/local/bin/composer\nphp -v && composer -V`,
       },
     ],
   },
@@ -742,6 +742,7 @@ export interface FrameworkInfo {
   latestVersion: string;
   ltsSupport: string;
   phpRequirement: string;
+  officialReleaseUrl: string;
   tagline: string;
   learningCurve: string;
   orm: string;
@@ -763,6 +764,7 @@ export const PHP_FRAMEWORKS: FrameworkInfo[] = [
     latestVersion: 'Laravel 13',
     ltsSupport: 'LTS廃止（年次リリース：バグ修正18ヶ月・セキュリティ2年 / 13は2028年3月まで）',
     phpRequirement: 'PHP 8.3 – 8.6',
+    officialReleaseUrl: 'https://laravel.com/docs/releases',
     tagline: '圧倒的な開発生産性とエコシステムを誇る、現代PHPのデファクトスタンダード。',
     learningCurve: 'やさしい〜標準',
     orm: 'Eloquent ORM',
@@ -775,7 +777,7 @@ export const PHP_FRAMEWORKS: FrameworkInfo[] = [
       'Laravel 13 では PHP 8.3〜8.6 に対応し、Artisan CLI・キュー・認証 (Sanctum) などを公式提供',
       '日本語ドキュメント・求人・学習リソースがPHP界で最も豊富（Laravel 11はEOL済み、12は2027年2月終了）',
     ],
-    installCmd: 'composer create-project laravel/laravel my-app\ncd my-app && php artisan serve',
+    installCmd: '# Laravel 13 公式推奨: Laravel Installer + Starter Kit\ncomposer global require laravel/installer\nlaravel new my-app\ncd my-app && npm install && npm run build && composer run dev',
     routeExampleTitle: 'Laravel 13 — routes/api.php & コントローラ例',
     routeExampleCode: `<?php
 use Illuminate\\Support\\Facades\\Route;
@@ -804,6 +806,7 @@ Route::post('/articles', function (Request $request) {
     latestVersion: 'Symfony 7.4 LTS / 8.2',
     ltsSupport: '7.4 LTS（バグ修正 2028年11月 / セキュリティ 2029年11月まで）・次期 8.4 LTS は2027年11月予定',
     phpRequirement: '7.4 LTS: PHP 8.2+ / 8.x: PHP 8.4+',
+    officialReleaseUrl: 'https://symfony.com/releases',
     tagline: '堅牢な設計と明確なLTS保証。LaravelやDrupalの基盤技術にも採用されるエンタープライズ標準。',
     learningCurve: 'やや高め',
     orm: 'Doctrine ORM',
@@ -844,7 +847,8 @@ class ArticleController extends AbstractController
     category: '設定より規約 (CoC)・高速開発',
     latestVersion: 'CakePHP 5.4',
     ltsSupport: '5.x 系統を継続メンテナンス（次期 6.x 開発中）',
-    phpRequirement: 'PHP 8.1 – 8.5',
+    phpRequirement: 'PHP 8.2 – 8.5',
+    officialReleaseUrl: 'https://book.cakephp.org/5/en/installation.html',
     tagline: '規約に沿うだけで素早くCRUDを構築。国内の業務システムや受託開発で根強い実績。',
     learningCurve: 'やさしい',
     orm: 'CakePHP ORM',
@@ -857,7 +861,7 @@ class ArticleController extends AbstractController
       'Bake コマンドでDBテーブルからモデル・コントローラ・ビューを一瞬で自動生成',
       'CakePHP 5.4 で PHP 8.5 まで対応し、国内SIerやWeb制作会社の長期運用案件で安定した実務ニーズ',
     ],
-    installCmd: 'composer create-project --prefer-dist cakephp/app:^5.4 my-cake-app\ncd my-cake-app && bin/cake server',
+    installCmd: 'composer create-project --prefer-dist cakephp/app:~5.4 my-cake-app\ncd my-cake-app && bin/cake server',
     routeExampleTitle: 'CakePHP 5.4 — コントローラでのJSONレスポンス例',
     routeExampleCode: `<?php
 namespace App\\Controller;
@@ -884,6 +888,7 @@ class ArticlesController extends AppController
     latestVersion: 'Slim 4.16',
     ltsSupport: 'Slim 4 系統を安定継続メンテナンス',
     phpRequirement: 'PHP 7.4 – 8.6',
+    officialReleaseUrl: 'https://www.slimframework.com/',
     tagline: 'ルーティングとミドルウェアに機能を絞った超軽量フレームワーク。マイクロサービスに最適。',
     learningCurve: 'やさしい',
     orm: '任意選択 (PDO / Eloquent等)',
@@ -896,7 +901,7 @@ class ArticlesController extends AppController
       'PSR-7 (HTTPメッセージ) と PSR-15 (ミドルウェア) に完全準拠し PHP 8.6 まで動作対応',
       '必要なライブラリだけをComposerで自由に組み合わせられる柔軟性',
     ],
-    installCmd: 'composer require slim/slim:"^4.16" slim/psr7\nphp -S localhost:8080 -t public',
+    installCmd: 'composer require slim/slim:"4.*"\ncomposer require slim/psr7\nphp -S localhost:8080 -t public',
     routeExampleTitle: 'Slim 4.16 — PSR-7ベースの軽量JSON API例',
     routeExampleCode: `<?php
 use Psr\\Http\\Message\\ResponseInterface as Response;
@@ -922,6 +927,7 @@ $app->run();`,
     latestVersion: 'CodeIgniter 4.7',
     ltsSupport: '4.x 系統を継続アップデート（4.7系で PHP 8.2+ 必須化）',
     phpRequirement: 'PHP 8.2+（intl / mbstring 必須）',
+    officialReleaseUrl: 'https://github.com/codeigniter4/CodeIgniter4/releases',
     tagline: '学習コストの低さと軽快な動作スピードを両立した、シンプル志向のフレームワーク。',
     learningCurve: 'とてもやさしい',
     orm: '内蔵 Query Builder / Model',

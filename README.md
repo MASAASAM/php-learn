@@ -6,18 +6,20 @@
 
 ---
 
-## 対応バージョン・最新 LTS 情報（2027年1月時点）
+## 対応バージョン・最新 LTS 情報（2027年1月時点・一次情報ベース）
 
-| 対象 | 最新 / LTS バージョン | サポート・備考 |
-| :--- | :--- | :--- |
-| **PHP** | **PHP 8.6**（最新: `8.6.1`） / **PHP 8.5**（推奨: `8.5.14`） | 各系統4年間サポート（8.6: 2030年末 / 8.5: 2029年末まで）。PHP 8.2 以前は EOL。 |
-| **Ubuntu LTS** | **Ubuntu 26.04 LTS** (*Resolute Raccoon*) | 標準リポジトリに **PHP 8.5** を同梱（2031年5月まで標準サポート）。別系統は `packages.sury.org` を利用。 |
-| **Laravel** | **Laravel 13** | PHP 8.3–8.6 対応（セキュリティ修正 2028年3月まで）。LTS なし（年次リリース）。 |
-| **Symfony** | **Symfony 7.4 LTS** / **Symfony 8.2** | 7.4 LTS は PHP 8.2+（セキュリティ修正 2029年11月まで）。8.x は PHP 8.4+ 必須。 |
-| **CakePHP** | **CakePHP 5.4** | PHP 8.1–8.5 対応（次期 6.x 開発中）。 |
-| **Slim** | **Slim 4.16** | PHP 7.4–8.6 対応・PSR-7 / PSR-15 準拠。 |
-| **CodeIgniter 4** | **CodeIgniter 4.7** | PHP 8.2+ 必須（`intl` / `mbstring` 必須）。 |
-| **Node.js**（本アプリ実行環境） | **Node.js 26 Active LTS** / **24 Maintenance LTS** | 26 LTS は 2029年4月まで、24 LTS は 2028年4月までサポート。 |
+| 対象 | 最新 / LTS バージョン | サポート・備考 | 一次情報（公式） |
+| :--- | :--- | :--- | :--- |
+| **PHP** | **PHP 8.6**（`8.6.1`） / **PHP 8.5**（`8.5.14`） | 各系統4年間サポート（8.6: 2030年末 / 8.5: 2029年末まで）。PHP 8.2 以前は EOL。 | [php.net/supported-versions.php](https://www.php.net/supported-versions.php) / [ChangeLog-8](https://www.php.net/ChangeLog-8.php) |
+| **Ubuntu LTS** | **Ubuntu 26.04 LTS** (*Resolute Raccoon*) | 標準リポジトリに **PHP 8.5** を同梱（2031年5月まで標準サポート）。 | [ubuntu.com/about/release-cycle](https://ubuntu.com/about/release-cycle) |
+| **Laravel** | **Laravel 13** | PHP 8.3–8.6 対応（セキュリティ修正 2028年3月17日まで）。LTS なし（年次リリース）。 | [laravel.com/docs/releases](https://laravel.com/docs/releases) |
+| **Symfony** | **Symfony 7.4 LTS** / **Symfony 8.2** | 7.4 LTS は PHP 8.2+（バグ修正 2028年11月 / セキュリティ 2029年11月まで）。8.x は PHP 8.4+ 必須。 | [symfony.com/releases](https://symfony.com/releases) |
+| **CakePHP** | **CakePHP 5.4** | PHP 8.2–8.5 対応（次期 6.x 開発中）。 | [cakephp.org](https://book.cakephp.org/5/en/installation.html) |
+| **Slim** | **Slim 4.16** | PHP 7.4–8.6 対応（4.16.0 で PHP 8.6 対応）・PSR-7 / PSR-15 準拠。 | [slimframework.com](https://www.slimframework.com/) |
+| **CodeIgniter 4** | **CodeIgniter 4.7**（`4.7.7`） | PHP 8.2+ 必須（`intl` / `mbstring` 必須）。 | [github.com/codeigniter4/CodeIgniter4](https://github.com/codeigniter4/CodeIgniter4/releases) |
+| **Composer / Guzzle** | **Composer 2** / **Guzzle 8.x**（`8.9.1`） | Composer 2 は PHP 7.2.5+、Guzzle 8.x は PHP 7.4–8.6 対応。 | [getcomposer.org](https://getcomposer.org/download/) / [github.com/guzzle/guzzle](https://github.com/guzzle/guzzle/releases) |
+| **Homebrew / Docker / Winget** | `php` (`8.6.1`) / `php:8.5-cli`・`8.6-cli` / `PHP.PHP.8.5` | macOS・コンテナ・Windows の公式配布パッケージ。 | [formulae.brew.sh](https://formulae.brew.sh/formula/php) / [docker-library/php](https://github.com/docker-library/php) / [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) |
+| **Node.js**（本アプリ実行環境） | **Node.js 26 Active LTS** / **24 Maintenance LTS** | 26 LTS (*Lithium*) が Active LTS、24 (*Krypton*) / 22 (*Jod*) が Maintenance LTS、20 以前は EOL。 | [nodejs.org/en/about/previous-releases](https://nodejs.org/en/about/previous-releases) |
 
 ---
 
@@ -68,7 +70,7 @@
 代表的な5つの PHP フレームワークを最新バージョン・LTS ポリシー・対応 PHP 要件とあわせて比較しています。
 - **Laravel 13**（フルスタック・Eloquent ORM・Blade・Artisan CLI / PHP 8.3–8.6）
 - **Symfony 7.4 LTS / 8.2**（エンタープライズ・Doctrine ORM・Twig・DIコンテナ / 7.4 LTS は2029年11月までサポート）
-- **CakePHP 5.4**（設定より規約 CoC・Bake による高速 CRUD 生成 / PHP 8.1–8.5）
+- **CakePHP 5.4**（設定より規約 CoC・Bake による高速 CRUD 生成 / PHP 8.2–8.5）
 - **Slim 4.16**（マイクロフレームワーク・PSR-7 / PSR-15 準拠・軽量 REST API / PHP 7.4–8.6）
 - **CodeIgniter 4.7**（軽量 MVC・学習コストが低く高速動作 / PHP 8.2+）
 
