@@ -93,45 +93,51 @@ export const SETUP_PLATFORM_GUIDES: Record<
     recommendedFor: 'Macユーザー・個人学習・Laravel / Symfony開発に最適',
     steps: [
       {
-        title: '1. Homebrewの更新と最新安定版PHPのインストール',
-        description: 'Homebrew公式フォーミュラ (formulae.brew.sh) のデフォルト php は最新の PHP 8.6 (8.6.1) です。PHP 8.5 など特定バージョンを固定したい場合は shivammathur/php タップを利用します。',
-        command: `# 最新安定版 (PHP 8.6) を導入する場合\nbrew update\nbrew install php\n\n# 特定バージョン（例: PHP 8.5）を明示指定する場合\nbrew tap shivammathur/php\nbrew install shivammathur/php/php@8.5`,
+        title: '1. Homebrewの更新とPHPのインストール',
+        description: 'Homebrew公式コアフォーミュラ (formulae.brew.sh) のデフォルト php は最新の PHP 8.6 (8.6.1) です。PHP 8.5 を固定導入したい場合も公式フォーミュラの php@8.5 を利用できます。',
+        command: `# 最新安定版 (PHP 8.6) を導入する場合\nbrew update\nbrew install php\n\n# PHP 8.5 を指定して導入する場合（Homebrew公式フォーミュラ）\nbrew install php@8.5`,
         note: 'Apple Silicon (M1/M2/M3/M4) 環境では /opt/homebrew/bin に配置されます。',
       },
       {
         title: '2. パス (PATH) の設定とバージョン切替',
-        description: 'バージョン固定フォーミュラを使う場合は、ターミナルで対象のPHPが優先されるようリンクまたはPATH設定を行います。',
-        command: `# バージョン固定時（php@8.5 を有効化する場合）\nbrew link --overwrite --force shivammathur/php/php@8.5\necho 'export PATH="/opt/homebrew/opt/php@8.5/bin:$PATH"' >> ~/.zshrc\nsource ~/.zshrc`,
+        description: 'バージョン付きフォーミュラ (php@8.5) は keg-only のため、ターミナルで優先利用するよう PATH を設定します（最新の brew install php のみ使う場合はこの手順は不要です）。',
+        command: `# php@8.5 を優先利用する場合（Apple Silicon / Intel 共通）\necho 'export PATH="'$(brew --prefix php@8.5)'/bin:$PATH"' >> ~/.zshrc\nsource ~/.zshrc`,
       },
       {
         title: '3. インストール確認とComposerの導入',
-        description: 'PHPのバージョンと、PHP標準のパッケージ管理ツールComposer 2をインストールします。',
+        description: 'PHPのバージョンを確認し、Homebrew公式フォーミュラ (formulae.brew.sh/formula/composer) から Composer 2 をインストールします。',
         command: `php -v\nbrew install composer\ncomposer -V`,
         note: 'PHP 8.5.x または 8.6.x、および Composer 2.x が表示されれば準備完了です。',
       },
     ],
   },
   windows: {
-    label: 'Windows (Winget / WSL2)',
-    subtitle: 'Microsoft公式のwingetパッケージまたはwindows.php.netからPHPを導入します（実務ではWSL2上のUbuntu 26.04 LTSやDockerも推奨）。',
+    label: 'Windows (Winget / 公式インストーラ / WSL2)',
+    subtitle: 'PHP本体は Winget または windows.php.net、Composer は公式サイト (getcomposer.org) の Composer-Setup.exe で導入します（実務ではWSL2上のUbuntu 26.04 LTSやDockerも推奨）。',
     recommendedFor: 'Windows環境で素早くローカルPHPを動かしたい方',
     steps: [
       {
-        title: '1. WingetでPHPパッケージとComposerをインストール',
-        description: 'PowerShellから Winget (microsoft/winget-pkgs) で利用可能なPHPバージョンを確認し、PHP 8.5 等とComposerを導入します。',
-        command: `# 利用可能なPHPパッケージIDを確認\nwinget search PHP.PHP\n\n# PHP 8.5 と Composer を導入\nwinget install --id PHP.PHP.8.5\nwinget install --id Composer.Composer`,
-        note: '直接ZIPを取得する場合は公式 windows.php.net を利用できます。従来のXAMPP同梱版（PHP 8.2系）は2026年末でPHP 8.2がEOLとなったため、Winget・WSL2（Ubuntu 26.04 LTS）・Dockerの利用を推奨します。',
+        title: '1. Winget で PHP 本体をインストールし、PowerShell を再起動',
+        description: 'PowerShell から Winget (microsoft/winget-pkgs) で PHP 8.5 を導入します。導入後、PATH 反映のため必ず PowerShell を一度閉じて開き直してください。',
+        command: `# 利用可能なPHPパッケージIDを確認\nwinget search PHP.PHP\n\n# PHP 8.5 (Thread Safe) を導入\nwinget install -e --id PHP.PHP.8.5\n\n# ★ PowerShell を再起動してから、PHP本体と php.ini 配置先を確認\nphp -v\nphp --ini`,
+        note: '直接ZIPを取得する場合は公式 windows.php.net を利用できます（CLI用途では PHP.PHP.NTS.8.5 も選択可能）。従来のXAMPP同梱版（PHP 8.2系）は2026年末でPHP 8.2がEOLとなったため、Winget・WSL2（Ubuntu 26.04 LTS）・Dockerの利用を推奨します。',
       },
       {
-        title: '2. インストール確認とphp.iniの配置確認',
-        description: 'PowerShellを再起動後、実行バージョンと読み込まれている設定ファイル php.ini の場所を確認します。',
-        command: `php -v\nphp --ini\ncomposer -V`,
-        note: 'コマンドが見つからない場合はPowerShellまたはVS Codeを再起動し、環境変数 Path にPHPディレクトリが含まれているか確認してください。',
+        title: '2. php.ini の作成・基本拡張有効化と CA 証明書 (cacert.pem) の配置',
+        description: 'Windows 公式 PHP には初期状態の php.ini と CA 証明書バンドルが含まれていません。そのまま Composer-Setup.exe を実行すると拡張不足や OpenSSL の certificate verify failed エラーになるため、導入前に php.ini の作成・基本拡張・CA 証明書を設定します。',
+        command: `# 1. 実際のPHPインストールフォルダに php.ini-development を php.ini としてコピー\n$phpDir = Split-Path (php -r "echo realpath(PHP_BINARY);")\nCopy-Item "$phpDir\\php.ini-development" "$phpDir\\php.ini"\n\n# 2. cURL公式 (https://curl.se/docs/caextract.html) から CA証明書を取得\ncurl.exe --create-dirs -sSLo C:\\php\\cacert.pem https://curl.se/ca/cacert.pem\n\n# 3. $phpDir\\php.ini をエディタで開き、以下6行を有効化・設定して保存\nextension_dir = "ext"\nextension=curl\nextension=mbstring\nextension=openssl\nopenssl.cafile = "C:\\php\\cacert.pem"\ncurl.cainfo = "C:\\php\\cacert.pem"`,
+        note: 'cacert.pem の保存先は任意のフォルダで構いませんが、php.net 公式仕様により curl.cainfo / openssl.cafile には絶対パスを指定してください。保存後、php --ini の「Loaded Configuration File」に php.ini が表示されることを確認します。',
       },
       {
-        title: '3. 必須拡張機能の有効化（curl / mbstring / pdo_sqlite）',
-        description: 'php.ini を開き、フレームワークやAPI連携で利用する拡張機能の先頭セミコロン (;) を外して有効化します。',
-        command: `# php.ini 内で以下のコメントアウトを外す\nextension=curl\nextension=intl\nextension=mbstring\nextension=openssl\nextension=pdo_sqlite`,
+        title: '3. Composer-Setup.exe の実行と動作確認',
+        description: 'php.ini と CA 証明書の設定を保存した後、公式サイト (https://getcomposer.org/download/) から Composer-Setup.exe をダウンロードして実行します。完了後、PowerShell を再起動して確認します。',
+        command: `# https://getcomposer.org/download/ から Composer-Setup.exe を実行\n# 完了後、PowerShell を再起動して動作確認\nphp -v\nphp --ini\ncomposer -V`,
+        note: 'Composer は標準の Winget リポジトリに登録されていないため Composer-Setup.exe を利用します。',
+      },
+      {
+        title: '4. （任意）DB・フレームワーク別の追加拡張',
+        description: 'データベースや特定フレームワークを使う場合のみ、必要な拡張を php.ini に追加で有効化します（使わないものは有効化不要です）。',
+        command: `; SQLite を使う場合（MySQL なら pdo_mysql）\n;extension=pdo_sqlite\n\n; CakePHP 5 / CodeIgniter 4 / 国際化機能を使う場合\n;extension=intl\n\n; Laravel を使う場合（公式要件 laravel.com/docs）\n;extension=fileinfo`,
       },
     ],
   },
@@ -141,15 +147,15 @@ export const SETUP_PLATFORM_GUIDES: Record<
     recommendedFor: 'WSL2 (Windows Subsystem for Linux) や本番Linuxサーバー構築向け',
     steps: [
       {
-        title: '1. Ubuntu 26.04 LTS 標準リポジトリからPHP 8.5と拡張を導入',
-        description: 'Ubuntu 26.04 LTS（標準サポート2031年5月末まで）の公式リポジトリから、デフォルトの PHP 8.5 本体と必須拡張を一括導入します。',
-        command: `sudo apt update\nsudo apt install -y php php-cli php-mbstring php-curl \\\n  php-intl php-xml php-zip php-mysql php-sqlite3`,
-        note: 'packages.ubuntu.com (resolute) の php メタパッケージは php8.5 を参照するため、追加リポジトリ不要で導入できます。',
+        title: '1. Ubuntu 26.04 LTS 標準リポジトリからPHP 8.5と基本拡張を導入',
+        description: 'Ubuntu 26.04 LTS（標準サポート2031年5月末まで）の公式リポジトリから PHP 8.5 本体と、Composer・日本語処理・API連携に必要な基本拡張を導入します。',
+        command: `# PHP 8.5 本体と基本拡張（Composer / 日本語 / API連携向け）\nsudo apt update\nsudo apt install -y php-cli php-curl php-mbstring php-xml php-zip\n\n# DB や特定フレームワークを使う場合のみ追加\n# sudo apt install -y php-sqlite3   # SQLite利用時（MySQLは php-mysql）\n# sudo apt install -y php-intl      # CakePHP 5 / CodeIgniter 4 等`,
+        note: 'packages.ubuntu.com (resolute) の php-cli は php8.5 系を参照します（openssl は Ubuntu の PHP パッケージ本体に組み込み済み）。',
       },
       {
         title: '2. （任意）PHP 8.6 など別バージョンを共存させたい場合',
         description: '最新の PHP 8.6 や複数バージョンを共存させる場合は、非推奨となった旧 Launchpad PPA (ppa:ondrej/php) ではなく、公式メンテナの packages.sury.org リポジトリを利用します。',
-        command: `# 1. 公式セットアップスクリプトの内容を確認してから実行（https://packages.sury.org/php/README.txt）\ncurl -sSLo /tmp/sury-setup.sh https://packages.sury.org/php/README.txt\nless /tmp/sury-setup.sh\nsudo bash /tmp/sury-setup.sh\n\n# 2. PHP 8.6 を導入\nsudo apt update\nsudo apt install -y php8.6 php8.6-cli php8.6-mbstring php8.6-curl \\\n  php8.6-intl php8.6-xml php8.6-zip php8.6-mysql php8.6-sqlite3`,
+        command: `# 1. 公式セットアップスクリプトの内容を確認してから実行（https://packages.sury.org/php/README.txt）\ncurl -sSLo /tmp/sury-setup.sh https://packages.sury.org/php/README.txt\nless /tmp/sury-setup.sh\nsudo bash /tmp/sury-setup.sh\n\n# 2. PHP 8.6 を導入（必要な拡張のみ追加）\nsudo apt update\nsudo apt install -y php8.6-cli php8.6-mbstring php8.6-curl php8.6-xml php8.6-zip`,
         note: 'Debian / Ubuntu 共通で packages.sury.org/php が公式配布先となっています。',
       },
       {
@@ -161,14 +167,14 @@ export const SETUP_PLATFORM_GUIDES: Record<
   },
   docker: {
     label: 'Docker (推奨・実務向け)',
-    subtitle: 'OSを汚さずにPHP 8.5 / 8.6・Nginx・MySQLの再現性の高い開発環境を立ち上げます。',
+    subtitle: 'OSを汚さずにPHP 8.5 / 8.6の再現性の高い開発環境を立ち上げます。',
     recommendedFor: 'チーム開発・本番と同じLinux環境で学習したい方に最適',
     steps: [
       {
-        title: '1. compose.yaml の作成',
-        description: 'プロジェクト直下に compose.yaml を作成し、公式PHPコンテナを定義します（最新系統を試す場合は php:8.6-cli へ変更可能）。',
-        command: `services:\n  app:\n    image: php:8.5-cli\n    working_dir: /var/www/html\n    volumes:\n      - ./:/var/www/html\n    ports:\n      - "127.0.0.1:8000:8000"\n    command: php -S 0.0.0.0:8000 -t public`,
-        note: '127.0.0.1:8000:8000 と指定することで、ホストOSのローカルからのアクセスのみを許可します。PHP 8.6 を使う場合は image を php:8.6-cli に差し替えてください。',
+        title: '1. 公開フォルダと compose.yaml の作成',
+        description: 'プロジェクト直下に public/index.php と compose.yaml を作成し、公式PHPコンテナを定義します（最新系統を試す場合は php:8.6-cli へ変更可能）。',
+        command: `# 動作確認用の public/index.php を作成\nmkdir -p public\necho '<?php echo "PHP " . PHP_VERSION;' > public/index.php\n\n# compose.yaml の内容\nservices:\n  app:\n    image: php:8.5-cli\n    working_dir: /var/www/html\n    volumes:\n      - ./:/var/www/html\n    ports:\n      - "127.0.0.1:8000:8000"\n    command: php -S 0.0.0.0:8000 -t public`,
+        note: 'public ディレクトリが存在しないと php -S が起動エラーになるため先に作成します。127.0.0.1:8000:8000 でローカル接続のみに限定しています。',
       },
       {
         title: '2. コンテナの起動とアクセス確認',
@@ -178,7 +184,7 @@ export const SETUP_PLATFORM_GUIDES: Record<
       {
         title: '3. コンテナ内でのComposer実行',
         description: 'ホスト側にPHPを入れなくても、公式Composerイメージで依存パッケージを管理できます。',
-        command: `docker run --rm -v "$(pwd):/app" composer:2 require guzzlehttp/guzzle`,
+        command: `# macOS / Linux / WSL2 (bash / zsh)\ndocker run --rm -v "$(pwd):/app" composer:2 require guzzlehttp/guzzle\n\n# Windows PowerShell の場合\ndocker run --rm -v "\${PWD}:/app" composer:2 require guzzlehttp/guzzle`,
       },
     ],
   },
@@ -777,7 +783,7 @@ export const PHP_FRAMEWORKS: FrameworkInfo[] = [
       'Laravel 13 では PHP 8.3〜8.6 に対応し、Artisan CLI・キュー・認証 (Sanctum) などを公式提供',
       '日本語ドキュメント・求人・学習リソースがPHP界で最も豊富（Laravel 11はEOL済み、12は2027年2月終了）',
     ],
-    installCmd: '# Laravel 13 公式推奨: Laravel Installer + Starter Kit\ncomposer global require laravel/installer\nlaravel new my-app\ncd my-app && npm install && npm run build && composer run dev',
+    installCmd: '# Laravel 13 公式手順（要 Composer & Node.js）\n# ※ laravel コマンドが見つからない場合は Composer の global vendor/bin を PATH に追加\ncomposer global require laravel/installer\nlaravel new my-app\ncd my-app && npm install && npm run build && composer run dev',
     routeExampleTitle: 'Laravel 13 — routes/api.php & コントローラ例',
     routeExampleCode: `<?php
 use Illuminate\\Support\\Facades\\Route;
@@ -819,7 +825,7 @@ Route::post('/articles', function (Request $request) {
       'HttpFoundation / Console / Mailer など独立コンポーネント単位での導入が可能',
       'Symfony 7.4 LTS は2029年11月までセキュリティ保証され、金融・基幹系で極めて高い信頼性',
     ],
-    installCmd: '# 長期サポート版 (Symfony 7.4 LTS) を導入する場合\ncomposer create-project symfony/skeleton:"^7.4" my-project\n\n# 最新標準版 (Symfony 8.2 / 要PHP 8.4+) を導入する場合\n# composer create-project symfony/skeleton:"^8.2" my-project\ncd my-project && symfony server:start',
+    installCmd: '# 長期サポート版 (Symfony 7.4 LTS) を導入する場合\ncomposer create-project symfony/skeleton:"^7.4" my-project\n\n# 最新標準版 (Symfony 8.2 / 要PHP 8.4+) を導入する場合\n# composer create-project symfony/skeleton:"^8.2" my-project\n\n# PHP標準サーバーで起動（Symfony CLI 導入済みなら symfony server:start も可）\ncd my-project && php -S localhost:8000 -t public',
     routeExampleTitle: 'Symfony 7.4 LTS / 8 — PHP 8属性 (Attribute) ルーティング例',
     routeExampleCode: `<?php
 namespace App\\Controller;

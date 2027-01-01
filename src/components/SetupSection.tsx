@@ -26,7 +26,7 @@ export function SetupSection({
   const [memoryLimit, setMemoryLimit] = useState('256M');
   const [uploadMax, setUploadMax] = useState('20M');
   const [timezone, setTimezone] = useState('Asia/Tokyo');
-  const [opcacheEnabled, setOpcacheEnabled] = useState(true);
+  const [opcacheEnabled, setOpcacheEnabled] = useState(false);
 
   const activeGuide = SETUP_PLATFORM_GUIDES[platform];
 
@@ -416,7 +416,9 @@ composer require guzzlehttp/guzzle
           <CodeBlock
             title="ローカル起動 & 動作確認"
             language="bash"
-            code={`# public/ フォルダをルートにしてポート8000で起動
+            code={`# 公開フォルダとエントリファイルを用意してからポート8000で起動
+mkdir public
+# public/index.php を作成後に実行
 php -S localhost:8000 -t public
 
 # 対話シェル (REPL) で1行ずつPHPを試す
