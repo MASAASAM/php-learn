@@ -1434,7 +1434,7 @@ class Evaluator {
   globals: Map<string, PhpValue> = new Map();
   constants: Map<string, PhpValue> = new Map<string, PhpValue>([
     ['PHP_EOL', '\n'],
-    ['PHP_VERSION', '8.3.12'],
+    ['PHP_VERSION', '8.5.14'],
     ['JSON_PRETTY_PRINT', 128],
     ['JSON_UNESCAPED_UNICODE', 256],
     ['JSON_UNESCAPED_SLASHES', 64],

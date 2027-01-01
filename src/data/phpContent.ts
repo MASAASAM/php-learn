@@ -20,6 +20,64 @@ export interface SetupStep {
   note?: string;
 }
 
+export interface PhpReleaseLifecycle {
+  branch: string;
+  latestPatch: string;
+  status: 'active' | 'security' | 'eol';
+  statusLabel: string;
+  activeUntil: string;
+  securityUntil: string;
+  note: string;
+}
+
+export const PHP_RELEASE_LIFECYCLE: PhpReleaseLifecycle[] = [
+  {
+    branch: 'PHP 8.6',
+    latestPatch: '8.6.1',
+    status: 'active',
+    statusLabel: 'アクティブサポート（最新）',
+    activeUntil: '2028-12-31',
+    securityUntil: '2030-12-31',
+    note: '部分関数適用(PFA)・clamp()・Time\\Duration・Io\\Poll を導入',
+  },
+  {
+    branch: 'PHP 8.5',
+    latestPatch: '8.5.14',
+    status: 'active',
+    statusLabel: 'アクティブサポート（推奨）',
+    activeUntil: '2027-12-31',
+    securityUntil: '2029-12-31',
+    note: 'Ubuntu 26.04 LTS標準搭載。パイプ演算子(|>)・URI拡張・array_first()追加',
+  },
+  {
+    branch: 'PHP 8.4',
+    latestPatch: '8.4.29',
+    status: 'security',
+    statusLabel: 'セキュリティ修正のみ',
+    activeUntil: '2026-12-31 (終了)',
+    securityUntil: '2028-12-31',
+    note: 'Property Hooks・非対称可視性・HTML5 DOMパーサー導入',
+  },
+  {
+    branch: 'PHP 8.3',
+    latestPatch: '8.3.38',
+    status: 'security',
+    statusLabel: 'セキュリティ修正のみ',
+    activeUntil: '2025-12-31 (終了)',
+    securityUntil: '2027-12-31',
+    note: 'Laravel 13 の最小要件。新規導入には PHP 8.5 / 8.6 を推奨',
+  },
+  {
+    branch: 'PHP 8.2 以前',
+    latestPatch: '8.2.37 (EOL)',
+    status: 'eol',
+    statusLabel: 'サポート終了 (EOL)',
+    activeUntil: '終了済み',
+    securityUntil: '2026-12-31 (終了)',
+    note: '公式セキュリティ更新なし。本番環境は早急に 8.4〜8.6 へ移行が必要',
+  },
+];
+
 export const SETUP_PLATFORM_GUIDES: Record<
   OsPlatform,
   {
@@ -31,84 +89,86 @@ export const SETUP_PLATFORM_GUIDES: Record<
 > = {
   macos: {
     label: 'macOS (Homebrew)',
-    subtitle: 'Homebrewを利用して最新のPHP 8.3とComposerを最短で導入します。',
-    recommendedFor: 'Macユーザー・個人学習・Laravel開発に最適',
+    subtitle: 'Homebrewを利用して最新のPHP 8.5 / 8.6とComposerを最短で導入します。',
+    recommendedFor: 'Macユーザー・個人学習・Laravel / Symfony開発に最適',
     steps: [
       {
-        title: '1. Homebrewの更新とPHP 8.3のインストール',
-        description: 'パッケージマネージャHomebrew経由で最新の安定版PHPを導入します。',
-        command: `brew update\nbrew install php@8.3`,
+        title: '1. Homebrewの更新と最新安定版PHPのインストール',
+        description: 'Homebrewコアから最新の安定版PHPを導入します。特定バージョン（8.5 / 8.6）を固定したい場合は shivammathur/php タップを利用します。',
+        command: `# 最新安定版を導入する場合\nbrew update\nbrew install php\n\n# 特定バージョン（例: PHP 8.5）を明示指定する場合\nbrew tap shivammathur/php\nbrew install shivammathur/php/php@8.5`,
         note: 'Apple Silicon (M1/M2/M3/M4) 環境では /opt/homebrew/bin に配置されます。',
       },
       {
-        title: '2. パス (PATH) の設定と反映',
-        description: 'ターミナルで常に最新のPHPが参照されるようにシェル設定ファイルへ追記します。',
-        command: `echo 'export PATH="/opt/homebrew/opt/php@8.3/bin:$PATH"' >> ~/.zshrc\necho 'export PATH="/opt/homebrew/opt/php@8.3/sbin:$PATH"' >> ~/.zshrc\nsource ~/.zshrc`,
+        title: '2. パス (PATH) の設定とバージョン切替',
+        description: 'バージョン固定フォーミュラを使う場合は、ターミナルで対象のPHPが優先されるようリンクまたはPATH設定を行います。',
+        command: `# バージョン固定時（php@8.5 を有効化する場合）\nbrew link --overwrite --force shivammathur/php/php@8.5\necho 'export PATH="/opt/homebrew/opt/php@8.5/bin:$PATH"' >> ~/.zshrc\nsource ~/.zshrc`,
       },
       {
         title: '3. インストール確認とComposerの導入',
-        description: 'PHPのバージョンと、PHP標準のパッケージ管理ツールComposerをインストールします。',
+        description: 'PHPのバージョンと、PHP標準のパッケージ管理ツールComposer 2をインストールします。',
         command: `php -v\nbrew install composer\ncomposer -V`,
-        note: 'PHP 8.3.x および Composer 2.x が表示されれば準備完了です。',
+        note: 'PHP 8.5.x または 8.6.x、および Composer 2.x が表示されれば準備完了です。',
       },
     ],
   },
   windows: {
-    label: 'Windows (Winget / XAMPP)',
-    subtitle: 'Windows標準のwingetまたはオールインワン環境のXAMPPでPHP環境を構築します。',
-    recommendedFor: 'Windows環境・MySQLやApacheをまとめて動かしたい初心者向け',
+    label: 'Windows (Winget / WSL2)',
+    subtitle: 'Windows標準のwingetで最新PHPを導入します（実務ではWSL2上のUbuntu 26.04 LTSやDockerも推奨）。',
+    recommendedFor: 'Windows環境で素早くローカルPHPを動かしたい方',
     steps: [
       {
-        title: '1. XAMPP または Winget でPHPをインストール',
-        description: 'PowerShellからWingetを使うか、XAMPP公式サイトからPHP 8.2+対応インストーラを実行します。',
-        command: `# WingetでPHP本体とComposerを導入する場合\nwinget install PHP.PHP.8.3\nwinget install Composer.Composer\n\n# または XAMPP を導入する場合\nwinget install ApacheFriends.Xampp.8.2`,
-        note: 'XAMPPを選んだ場合は C:\\xampp\\php に実行ファイルが配置されます。',
+        title: '1. Wingetで公式PHPパッケージとComposerをインストール',
+        description: 'PowerShellからMicrosoft公式パッケージマネージャ Winget を使用して最新のPHPとComposerを導入します。',
+        command: `# WingetでPHP本体とComposerを導入\nwinget install --id PHP.PHP\nwinget install --id Composer.Composer`,
+        note: '注意: 従来のXAMPP同梱版（PHP 8.2系）は2026年末でPHP 8.2がEOLとなったため、新規学習にはWinget版PHP・Laravel Herd・WSL2（Ubuntu 26.04 LTS）・Dockerの利用を推奨します。',
       },
       {
-        title: '2. 環境変数 PATH への追加（XAMPP使用時）',
-        description: 'どのディレクトリからでも php コマンドを実行できるように環境変数を登録します。',
-        command: `# PowerShell（管理者）でユーザー環境変数PATHへ追加\n[Environment]::SetEnvironmentVariable(\n  "Path",\n  $env:Path + ";C:\\xampp\\php",\n  "User"\n)`,
-        note: '設定後はPowerShellやVS Codeを再起動してください。',
+        title: '2. インストール確認とphp.iniの配置確認',
+        description: 'PowerShellを再起動後、実行バージョンと読み込まれている設定ファイル php.ini の場所を確認します。',
+        command: `php -v\nphp --ini\ncomposer -V`,
+        note: 'コマンドが見つからない場合はPowerShellまたはVS Codeを再起動し、環境変数 Path にPHPディレクトリが含まれているか確認してください。',
       },
       {
-        title: '3. 動作確認とphp.iniの配置確認',
-        description: '実行バージョンと、現在読み込まれている設定ファイル php.ini の場所を確認します。',
-        command: `php -v\nphp --ini`,
+        title: '3. 必須拡張機能の有効化（curl / mbstring / pdo_sqlite）',
+        description: 'php.ini を開き、フレームワークやAPI連携で利用する拡張機能の先頭セミコロン (;) を外して有効化します。',
+        command: `# php.ini 内で以下のコメントアウトを外す\nextension=curl\nextension=intl\nextension=mbstring\nextension=openssl\nextension=pdo_sqlite`,
       },
     ],
   },
   linux: {
-    label: 'Linux (Ubuntu / APT)',
-    subtitle: 'Ondrej PPAリポジトリを使用してUbuntu/Debianへ最新PHPと主要拡張機能を導入します。',
+    label: 'Linux (Ubuntu 26.04 LTS / APT)',
+    subtitle: '最新LTSのUbuntu 26.04 LTSではPHP 8.5が標準搭載されています。別バージョンが必要な場合は packages.sury.org を利用します。',
     recommendedFor: 'WSL2 (Windows Subsystem for Linux) や本番Linuxサーバー構築向け',
     steps: [
       {
-        title: '1. PHP公式PPAリポジトリの追加',
-        description: 'Ubuntu標準リポジトリより新しいPHP 8.3をインストールするためPPAを追加します。',
-        command: `sudo apt update\nsudo apt install -y software-properties-common\nsudo add-apt-repository ppa:ondrej/php -y\nsudo apt update`,
+        title: '1. Ubuntu 26.04 LTS 標準リポジトリからPHP 8.5と拡張を導入',
+        description: 'Ubuntu 26.04 LTS（2031年5月まで標準サポート）の公式リポジトリから、PHP 8.5本体と実務必須の拡張モジュールを一括導入します。',
+        command: `sudo apt update\nsudo apt install -y php php-cli php-mbstring php-curl \\\n  php-intl php-xml php-zip php-mysql php-sqlite3`,
+        note: 'Ubuntu 26.04 LTS では追加リポジトリ不要で PHP 8.5 がそのまま導入されます。',
       },
       {
-        title: '2. PHP 8.3と実務必須の拡張モジュールを導入',
-        description: 'API通信(curl)、日本語処理(mbstring)、DB接続(mysql/sqlite3)、XML処理を一括導入します。',
-        command: `sudo apt install -y php8.3 php8.3-cli php8.3-mbstring php8.3-curl \\\n  php8.3-xml php8.3-zip php8.3-mysql php8.3-sqlite3`,
+        title: '2. （任意）PHP 8.6 など別バージョンを共存させたい場合',
+        description: '最新の PHP 8.6 や複数バージョンを共存させる場合は、非推奨となった旧 Launchpad PPA (ppa:ondrej/php) ではなく、公式移行先の packages.sury.org リポジトリを利用します。',
+        command: `# packages.sury.org/php の案内手順に従ってリポジトリ登録後\nsudo apt update\nsudo apt install -y php8.6 php8.6-cli php8.6-mbstring php8.6-curl \\\n  php8.6-intl php8.6-xml php8.6-zip php8.6-mysql php8.6-sqlite3`,
+        note: 'Debian / Ubuntu 共通で packages.sury.org が最新メンテナ公式リポジトリとなっています。',
       },
       {
         title: '3. Composerのグローバルインストール',
-        description: '公式インストーラでComposerを導入し、/usr/local/bin に配置します。',
+        description: '公式インストーラでComposer 2を導入し、/usr/local/bin に配置します。',
         command: `curl -sS https://getcomposer.org/installer | php\nsudo mv composer.phar /usr/local/bin/composer\nphp -v && composer -V`,
       },
     ],
   },
   docker: {
     label: 'Docker (推奨・実務向け)',
-    subtitle: 'OSを汚さずにPHP 8.3・Nginx・MySQLの再現性の高い開発環境を立ち上げます。',
+    subtitle: 'OSを汚さずにPHP 8.5 / 8.6・Nginx・MySQLの再現性の高い開発環境を立ち上げます。',
     recommendedFor: 'チーム開発・本番と同じLinux環境で学習したい方に最適',
     steps: [
       {
         title: '1. compose.yaml の作成',
-        description: 'プロジェクト直下に compose.yaml を作成し、PHP-FPMとNginxコンテナを定義します。',
-        command: `services:\n  app:\n    image: php:8.3-cli\n    working_dir: /var/www/html\n    volumes:\n      - ./:/var/www/html\n    ports:\n      - "127.0.0.1:8000:8000"\n    command: php -S 0.0.0.0:8000 -t public`,
-        note: '127.0.0.1:8000:8000 と指定することで、ホストOSのローカルからのアクセスのみを許可します。',
+        description: 'プロジェクト直下に compose.yaml を作成し、公式PHPコンテナを定義します（最新系統を試す場合は php:8.6-cli へ変更可能）。',
+        command: `services:\n  app:\n    image: php:8.5-cli\n    working_dir: /var/www/html\n    volumes:\n      - ./:/var/www/html\n    ports:\n      - "127.0.0.1:8000:8000"\n    command: php -S 0.0.0.0:8000 -t public`,
+        note: '127.0.0.1:8000:8000 と指定することで、ホストOSのローカルからのアクセスのみを許可します。PHP 8.6 を使う場合は image を php:8.6-cli に差し替えてください。',
       },
       {
         title: '2. コンテナの起動とアクセス確認',
@@ -135,7 +195,7 @@ export interface SetupChecklistModule {
 export const SETUP_MODULES: SetupChecklistModule[] = [
   {
     id: 'setup-install',
-    title: 'PHP 8.3 本体のインストールとPATH設定',
+    title: 'PHP 8.5 / 8.6 本体のインストールとPATH設定',
     summary: 'お使いのOSまたはDocker環境で php -v が応答する状態にします。',
     duration: '約10分',
     level: '初級',
@@ -143,7 +203,7 @@ export const SETUP_MODULES: SetupChecklistModule[] = [
   {
     id: 'setup-phpini',
     title: 'php.ini のタイムゾーン・エラー出力設定',
-    summary: 'Asia/Tokyo、UTF-8、開発時のエラー表示と本番時の非表示を切り替えます。',
+    summary: 'Asia/Tokyo、UTF-8、PHP 8.4+準拠のエラー設定とOPcacheを構成します。',
     duration: '約5分',
     level: '初級',
   },
@@ -196,7 +256,7 @@ export const SYNTAX_LESSONS: SyntaxLesson[] = [
     ],
     code: `<?php
 $language = "PHP";
-$version = 8.3;
+$version = 8.5;
 $isModern = true;
 
 // ダブルクォート内での変数展開とドット連結
@@ -217,11 +277,11 @@ echo "phpを含むか: " . (str_contains($cleaned, "php") ? "はい" : "いい�
     level: '初級',
     duration: '約12分',
     summary:
-      'PHPの配列は「順序付きマップ」として設計されており、数値添字のリストとキー・バリュー形式の連想配列を統一的に扱えます。実務では foreach と array_map / array_filter の組み合わせが頻出します。',
+      'PHPの配列は「順序付きマップ」として設計されており、数値添字のリストとキー・バリュー形式の連想配列を統一的に扱えます。実務では foreach と array_filter / array_map に加え、PHP 8.4の array_find() や PHP 8.5の array_first() / array_last() も活躍します。',
     keyPoints: [
       '[] 短縮構文で配列・連想配列を作成（キー => 値）',
       'foreach ($list as $key => $value) で安全に反復処理',
-      'array_filter / array_map / array_reduce で宣言的なデータ加工が可能',
+      'array_filter / array_map / array_reduce に加え、PHP 8.4+ の array_find()・array_any()、PHP 8.5+ の array_first()・array_last() が標準搭載',
       'スプレッド演算子 [...$a, ...$b] による配列マージ',
     ],
     code: `<?php
@@ -285,9 +345,9 @@ echo "リトライ上限: {$retries}回\\n";`,
     summary:
       '引数と戻り値に型を明示することでバグを早期発見できます。PHP 7.4以降のアロー関数 (fn) は外側の変数を自動キャプチャし、コールバック処理を1行で記述できます。',
     keyPoints: [
-      '引数型・デフォルト引数・戻り値型 (int, string, array など) を明示',
+      '引数型・デフォルト引数・戻り値型を明示（PHP 8.4+ では ?string のように明示的Nullable型が必須）',
       '可変長引数 (...$numbers) で任意の個数の引数を受け取る',
-      '無名関数は use ($var) で外部変数をキャプチャ、アロー関数 fn() => は自動キャプチャ',
+      'アロー関数 fn() => の自動キャプチャに加え、PHP 8.5のパイプ演算子 (|>)・PHP 8.6の部分関数適用 (PFA) で関数合成がさらに簡潔に',
       '名前付き引数 (PHP 8.0+) で引数の意味を明確化',
     ],
     code: `<?php
@@ -314,10 +374,10 @@ echo "税込価格一覧: " . implode(", ", $taxed) . "\\n";`,
     level: '中級',
     duration: '約15分',
     summary:
-      'LaravelやSymfonyなどモダンなPHP開発はオブジェクト指向が基盤です。PHP 8のコンストラクタプロパティ昇格を使うと、クラス定義のボイラープレートを大幅に削減できます。',
+      'LaravelやSymfonyなどモダンなPHP開発はオブジェクト指向が基盤です。PHP 8のコンストラクタプロパティ昇格に加え、PHP 8.4以降では Property Hooks や非対称可視性 (public private(set)) でボイラープレートをさらに削減できます。',
     keyPoints: [
       'コンストラクタ引数に public/private を付けるだけでプロパティ宣言と代入を同時実行',
-      '$this->property でインスタンス自身のプロパティやメソッドへアクセス',
+      'PHP 8.4+ では Property Hooks (get/set) や非対称可視性 public private(set) で安全なカプセル化が可能',
       'try / catch と throw new Exception() による構造化された例外処理',
       '実務では1ファイル1クラス・PSR-4準拠の名前空間 (namespace) で整理',
     ],
@@ -455,13 +515,13 @@ echo "ロール一覧: " . implode(" / ", $decoded["user"]["roles"]) . "\\n";`,
       'CURLOPT_RETURNTRANSFER => true を指定しないとレスポンスが標準出力にそのまま出力される',
       'CURLOPT_TIMEOUT で必ずタイムアウト秒数を設定し、外部障害によるハングを防ぐ',
       'Authorization: Bearer <TOKEN> と Content-Type: application/json を CURLOPT_HTTPHEADER で指定',
-      'curl_getinfo($ch, CURLINFO_HTTP_CODE) でHTTPステータスコードを確認',
+      'PHP 8.5以降では curl_close() が非推奨（CurlHandleはGCにより自動解放）のため明示呼び出し不要',
     ],
     code: `<?php
 $ch = curl_init("https://api.example.com/v1/articles");
 
 $body = json_encode([
-    "title" => "PHP 8.3 API入門",
+    "title" => "PHP 8.5 API入門",
     "tags"  => ["php", "rest"],
 ], JSON_UNESCAPED_UNICODE);
 
@@ -482,21 +542,21 @@ $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 if ($response === false) {
     throw new RuntimeException("通信エラー: " . curl_error($ch));
 }
-curl_close($ch);
+// ※ PHP 8.5以降では curl_close($ch) は非推奨（ハンドルは自動解放されます）
 
 $data = json_decode($response, true);
 echo "HTTP {$httpCode}: 記事ID " . ($data["id"] ?? "不明");`,
     sandboxCode: `<?php
 // ブラウザサンドボックス用: APIリクエストボディとレスポンス解析のシミュレーション
 $requestBody = json_encode([
-    "title" => "PHP 8.3 API入門",
+    "title" => "PHP 8.5 API入門",
     "tags"  => ["php", "rest"],
 ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 
 echo "送信するJSONボディ:\\n{$requestBody}\\n\\n";
 
 // 外部APIから返ってきた想定のJSON
-$mockResponse = '{"id": 42, "status": "created", "title": "PHP 8.3 API入門"}';
+$mockResponse = '{"id": 42, "status": "created", "title": "PHP 8.5 API入門"}';
 $data = json_decode($mockResponse, true);
 echo "HTTP 201: 作成された記事ID = {$data['id']} ({$data['title']})\\n";`,
   },
@@ -679,6 +739,9 @@ export interface FrameworkInfo {
   id: string;
   name: string;
   category: string;
+  latestVersion: string;
+  ltsSupport: string;
+  phpRequirement: string;
   tagline: string;
   learningCurve: string;
   orm: string;
@@ -697,6 +760,9 @@ export const PHP_FRAMEWORKS: FrameworkInfo[] = [
     id: 'fw-laravel',
     name: 'Laravel',
     category: 'フルスタック・業界標準',
+    latestVersion: 'Laravel 13',
+    ltsSupport: 'LTS廃止（年次リリース：バグ修正18ヶ月・セキュリティ2年 / 13は2028年3月まで）',
+    phpRequirement: 'PHP 8.3 – 8.6',
     tagline: '圧倒的な開発生産性とエコシステムを誇る、現代PHPのデファクトスタンダード。',
     learningCurve: 'やさしい〜標準',
     orm: 'Eloquent ORM',
@@ -706,11 +772,11 @@ export const PHP_FRAMEWORKS: FrameworkInfo[] = [
     goalMatch: ['saas', 'api'],
     strengths: [
       '直感的な Eloquent ORM とマイグレーション機能でDB操作が極めて簡潔',
-      'Artisan CLI によるコード生成・キュー・スケジューラ・認証 (Sanctum / Breeze) を公式提供',
-      '日本語ドキュメント・求人・学習リソースがPHP界で最も豊富',
+      'Laravel 13 では PHP 8.3〜8.6 に対応し、Artisan CLI・キュー・認証 (Sanctum) などを公式提供',
+      '日本語ドキュメント・求人・学習リソースがPHP界で最も豊富（Laravel 11はEOL済み、12は2027年2月終了）',
     ],
     installCmd: 'composer create-project laravel/laravel my-app\ncd my-app && php artisan serve',
-    routeExampleTitle: 'Laravel 11 — routes/api.php & コントローラ例',
+    routeExampleTitle: 'Laravel 13 — routes/api.php & コントローラ例',
     routeExampleCode: `<?php
 use Illuminate\\Support\\Facades\\Route;
 use Illuminate\\Http\\Request;
@@ -735,7 +801,10 @@ Route::post('/articles', function (Request $request) {
     id: 'fw-symfony',
     name: 'Symfony',
     category: 'エンタープライズ・モジュラー',
-    tagline: '堅牢な設計と再利用可能なコンポーネント群。LaravelやDrupalの基盤技術にも採用。',
+    latestVersion: 'Symfony 7.4 LTS / 8.2',
+    ltsSupport: '7.4 LTS（バグ修正 2028年11月 / セキュリティ 2029年11月まで）・次期 8.4 LTS は2027年11月予定',
+    phpRequirement: '7.4 LTS: PHP 8.2+ / 8.x: PHP 8.4+',
+    tagline: '堅牢な設計と明確なLTS保証。LaravelやDrupalの基盤技術にも採用されるエンタープライズ標準。',
     learningCurve: 'やや高め',
     orm: 'Doctrine ORM',
     templateEngine: 'Twig',
@@ -745,10 +814,10 @@ Route::post('/articles', function (Request $request) {
     strengths: [
       'PSR標準への厳密な準拠と強力な依存性注入 (DI) による高い保守性・テスト容易性',
       'HttpFoundation / Console / Mailer など独立コンポーネント単位での導入が可能',
-      'LTS (長期サポート版) が明確に保証されており、金融・基幹系で強い信頼性',
+      'Symfony 7.4 LTS は2029年11月までセキュリティ保証され、金融・基幹系で極めて高い信頼性',
     ],
-    installCmd: 'composer create-project symfony/skeleton:"7.1.*" my-project\ncd my-project && symfony server:start',
-    routeExampleTitle: 'Symfony 7 — PHP 8属性 (Attribute) ルーティング例',
+    installCmd: '# 長期サポート版 (Symfony 7.4 LTS) を導入する場合\ncomposer create-project symfony/skeleton:"^7.4" my-project\n\n# 最新標準版 (Symfony 8.2 / 要PHP 8.4+) を導入する場合\n# composer create-project symfony/skeleton:"^8.2" my-project\ncd my-project && symfony server:start',
+    routeExampleTitle: 'Symfony 7.4 LTS / 8 — PHP 8属性 (Attribute) ルーティング例',
     routeExampleCode: `<?php
 namespace App\\Controller;
 
@@ -773,6 +842,9 @@ class ArticleController extends AbstractController
     id: 'fw-cakephp',
     name: 'CakePHP',
     category: '設定より規約 (CoC)・高速開発',
+    latestVersion: 'CakePHP 5.4',
+    ltsSupport: '5.x 系統を継続メンテナンス（次期 6.x 開発中）',
+    phpRequirement: 'PHP 8.1 – 8.5',
     tagline: '規約に沿うだけで素早くCRUDを構築。国内の業務システムや受託開発で根強い実績。',
     learningCurve: 'やさしい',
     orm: 'CakePHP ORM',
@@ -783,10 +855,10 @@ class ArticleController extends AbstractController
     strengths: [
       '「設定より規約 (Convention over Configuration)」によりディレクトリ構造が統一されやすい',
       'Bake コマンドでDBテーブルからモデル・コントローラ・ビューを一瞬で自動生成',
-      '国内のSIerやWeb制作会社で長期運用されている案件が多く、実務ニーズが安定',
+      'CakePHP 5.4 で PHP 8.5 まで対応し、国内SIerやWeb制作会社の長期運用案件で安定した実務ニーズ',
     ],
-    installCmd: 'composer create-project --prefer-dist cakephp/app:~5.0 my-cake-app\nbin/cake server',
-    routeExampleTitle: 'CakePHP 5 — コントローラでのJSONレスポンス例',
+    installCmd: 'composer create-project --prefer-dist cakephp/app:^5.4 my-cake-app\ncd my-cake-app && bin/cake server',
+    routeExampleTitle: 'CakePHP 5.4 — コントローラでのJSONレスポンス例',
     routeExampleCode: `<?php
 namespace App\\Controller;
 
@@ -809,6 +881,9 @@ class ArticlesController extends AppController
     id: 'fw-slim',
     name: 'Slim',
     category: 'マイクロフレームワーク・API特化',
+    latestVersion: 'Slim 4.16',
+    ltsSupport: 'Slim 4 系統を安定継続メンテナンス',
+    phpRequirement: 'PHP 7.4 – 8.6',
     tagline: 'ルーティングとミドルウェアに機能を絞った超軽量フレームワーク。マイクロサービスに最適。',
     learningCurve: 'やさしい',
     orm: '任意選択 (PDO / Eloquent等)',
@@ -818,11 +893,11 @@ class ArticlesController extends AppController
     goalMatch: ['api', 'lightweight'],
     strengths: [
       '最小構成でオーバーヘッドが極めて少なく、APIレスポンスが高速',
-      'PSR-7 (HTTPメッセージ) と PSR-15 (ミドルウェア) に完全準拠',
+      'PSR-7 (HTTPメッセージ) と PSR-15 (ミドルウェア) に完全準拠し PHP 8.6 まで動作対応',
       '必要なライブラリだけをComposerで自由に組み合わせられる柔軟性',
     ],
-    installCmd: 'composer require slim/slim:"4.*" slim/psr7\nphp -S localhost:8080 -t public',
-    routeExampleTitle: 'Slim 4 — PSR-7ベースの軽量JSON API例',
+    installCmd: 'composer require slim/slim:"^4.16" slim/psr7\nphp -S localhost:8080 -t public',
+    routeExampleTitle: 'Slim 4.16 — PSR-7ベースの軽量JSON API例',
     routeExampleCode: `<?php
 use Psr\\Http\\Message\\ResponseInterface as Response;
 use Psr\\Http\\Message\\ServerRequestInterface as Request;
@@ -844,6 +919,9 @@ $app->run();`,
     id: 'fw-codeigniter',
     name: 'CodeIgniter 4',
     category: '軽量フルスタック・高速動作',
+    latestVersion: 'CodeIgniter 4.7',
+    ltsSupport: '4.x 系統を継続アップデート（4.7系で PHP 8.2+ 必須化）',
+    phpRequirement: 'PHP 8.2+（intl / mbstring 必須）',
     tagline: '学習コストの低さと軽快な動作スピードを両立した、シンプル志向のフレームワーク。',
     learningCurve: 'とてもやさしい',
     orm: '内蔵 Query Builder / Model',
@@ -854,10 +932,10 @@ $app->run();`,
     strengths: [
       'フットプリントが小さく、共用レンタルサーバーでも高速に動作',
       '公式ユーザーガイドが明快で、フレームワーク初心者でも全体像を掴みやすい',
-      'Version 4でPHP 8・名前空間・RESTful ResourceControllerに完全対応',
+      'CodeIgniter 4.7 でモダンなPHP 8.2+ 以降・名前空間・RESTful ResourceControllerに完全対応',
     ],
     installCmd: 'composer create-project codeigniter4/appstarter ci4-app\ncd ci4-app && php spark serve',
-    routeExampleTitle: 'CodeIgniter 4 — ResourceControllerでのAPI実装例',
+    routeExampleTitle: 'CodeIgniter 4.7 — ResourceControllerでのAPI実装例',
     routeExampleCode: `<?php
 namespace App\\Controllers;
 
@@ -870,7 +948,7 @@ class Articles extends ResourceController
     public function index()
     {
         $items = [
-            ['id' => 1, 'title' => 'CodeIgniter 4の軽量設計'],
+            ['id' => 1, 'title' => 'CodeIgniter 4.7の軽量設計'],
             ['id' => 2, 'title' => 'Spark CLIによる開発効率化'],
         ];
         return $this->respond(['data' => $items]);
@@ -898,7 +976,7 @@ export const SANDBOX_PRESETS: SandboxPreset[] = [
     category: '入門',
     description: '変数・配列・ループ・文字列補間を試す最初のプログラムです。',
     code: `<?php
-$name = "PHP 8.3";
+$name = "PHP 8.5";
 $features = ["型宣言", "match式", "アロー関数", "高速JIT"];
 
 echo "ようこそ、{$name} サンドボックスへ！\\n";

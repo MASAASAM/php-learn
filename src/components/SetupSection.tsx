@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, Circle, Sliders, Terminal } from 'lucide-react';
 import {
+  PHP_RELEASE_LIFECYCLE,
   SETUP_MODULES,
   SETUP_PLATFORM_GUIDES,
   type OsPlatform,
@@ -46,13 +47,13 @@ export function SetupSection({
     const errorReporting =
       envProfile === 'development'
         ? 'E_ALL'
-        : 'E_ALL & ~E_DEPRECATED & ~E_STRICT';
-    return `; php.ini (${envProfile === 'development' ? '開発環境向け推奨設定' : '本番環境向けセキュア設定'})
+        : 'E_ALL & ~E_DEPRECATED';
+    return `; php.ini (${envProfile === 'development' ? '開発環境向け推奨設定' : '本番環境向けセキュア設定 / PHP 8.4+準拠'})
 date.timezone = "${timezone}"
 default_charset = "UTF-8"
 mbstring.language = Japanese
 
-; エラー出力設定
+; エラー出力設定（PHP 8.4以降は E_STRICT 定数が非推奨のため指定不要）
 error_reporting = ${errorReporting}
 display_errors = ${displayErrors}
 display_startup_errors = ${displayStartup}
@@ -82,10 +83,10 @@ opcache.validate_timestamps = ${envProfile === 'development' ? '1' : '0'}`;
             第1章 · インストールと環境設定
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-            PHP 8.3 環境構築ガイド
+            PHP 8.5 / 8.6 環境構築ガイド
           </h1>
           <p className="text-base text-slate-600 leading-relaxed">
-            OS別のインストール手順から、実務で必須となる php.ini のチューニング、Composer による依存管理、ビルトインサーバーの起動までを体系的に確認できます。
+            公式サポートライフサイクルと最新LTSを踏まえたOS別インストール手順から、PHP 8.4+準拠の php.ini チューニング、Composer、ビルトインサーバーの起動までを体系的に確認できます。
           </p>
         </div>
         <div className="text-sm text-slate-600 tabular-nums shrink-0">
@@ -96,6 +97,69 @@ opcache.validate_timestamps = ${envProfile === 'development' ? '1' : '0'}`;
           項目
         </div>
       </div>
+
+      {/* PHP Official Release & LTS Lifecycle Table */}
+      <section className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="px-6 py-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              PHP 公式サポート・ライフサイクル早見表（2027年1月時点）
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              PHP は各リリース系統につき計4年間（アクティブ2年＋セキュリティ2年）サポートされます。新規環境は PHP 8.5（Ubuntu 26.04 LTS標準）または最新の PHP 8.6 を推奨します。
+            </p>
+          </div>
+          <span className="text-xs font-mono text-slate-500 shrink-0">
+            php.net/supported-versions.php
+          </span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                <th className="py-3 px-5">系統</th>
+                <th className="py-3 px-4">最新パッチ</th>
+                <th className="py-3 px-4">サポート状況</th>
+                <th className="py-3 px-4">通常サポート期限</th>
+                <th className="py-3 px-4">セキュリティ期限</th>
+                <th className="py-3 px-5">主な特徴・位置づけ</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-xs">
+              {PHP_RELEASE_LIFECYCLE.map((row) => (
+                <tr key={row.branch} className="hover:bg-slate-50/70">
+                  <td className="py-3 px-5 font-semibold text-slate-900 whitespace-nowrap">
+                    {row.branch}
+                  </td>
+                  <td className="py-3 px-4 font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                    {row.latestPatch}
+                  </td>
+                  <td
+                    className={`py-3 px-4 font-medium whitespace-nowrap ${
+                      row.status === 'active'
+                        ? 'text-emerald-700'
+                        : row.status === 'security'
+                        ? 'text-amber-700'
+                        : 'text-red-700'
+                    }`}
+                  >
+                    {row.statusLabel}
+                  </td>
+                  <td className="py-3 px-4 font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                    {row.activeUntil}
+                  </td>
+                  <td className="py-3 px-4 font-mono tabular-nums text-slate-600 whitespace-nowrap">
+                    {row.securityUntil}
+                  </td>
+                  <td className="py-3 px-5 text-slate-600 leading-relaxed">
+                    {row.note}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Part 1: OS-specific Installation Steps */}
       <section className="space-y-6">

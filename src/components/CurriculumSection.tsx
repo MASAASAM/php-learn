@@ -95,7 +95,7 @@ curl_setopt_array($ch, [
 
 $response = curl_exec($ch);
 $status   = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
+// PHP 8.5+ では curl_close($ch) は非推奨（GCにより自動解放）
 
 $data = json_decode($response, true);
 echo "HTTP {$status}\\n";
@@ -117,7 +117,7 @@ curl_setopt_array($ch, [
 
 $response = curl_exec($ch);
 $status   = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
+// PHP 8.5+ では curl_close($ch) は非推奨（GCにより自動解放）
 
 echo "HTTP {$status}: " . $response;`;
     }
@@ -300,8 +300,8 @@ echo json_encode(['created' => true, 'data' => $input], JSON_UNESCAPED_UNICODE);
 
     // Default: get-users
     const allUsers = [
-      { id: 1, name: '高橋 誠', role: 'engineer', stack: 'Laravel / PHP 8.3' },
-      { id: 2, name: '中村 彩', role: 'engineer', stack: 'Symfony / REST API' },
+      { id: 1, name: '高橋 誠', role: 'engineer', stack: 'Laravel 13 / PHP 8.5' },
+      { id: 2, name: '中村 彩', role: 'engineer', stack: 'Symfony 7.4 LTS / REST API' },
       { id: 3, name: '小林 翼', role: 'designer', stack: 'UI / Design Systems' },
       { id: 4, name: '渡辺 翔', role: 'manager', stack: 'Tech Lead' },
     ];

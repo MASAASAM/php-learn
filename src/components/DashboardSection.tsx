@@ -94,7 +94,7 @@ export function DashboardSection({
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center space-y-6">
           <div className="space-y-3">
             <p className="text-xs font-medium text-indigo-600">
-              PHP 8.3 総合学習スタジオ
+              PHP 8.5 / 8.6 総合学習スタジオ
             </p>
             <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-slate-900 leading-[1.18]">
               環境構築からAPI・フレームワークまで、手を動かして学ぶPHP
@@ -139,7 +139,7 @@ export function DashboardSection({
           <SafeImage
             src={ASSETS.heroStudio}
             alt="モダンPHPサーバーサイド開発アーキテクチャのアイソメトリック技術イラスト"
-            fallbackTitle="PHP 8.3 総合学習スタジオ"
+            fallbackTitle="PHP 8.5 / 8.6 総合学習スタジオ"
             className="w-full h-full lg:h-full object-cover"
           />
         </div>

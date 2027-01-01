@@ -1,8 +1,23 @@
-# PHP Craft — PHP 8.3 総合学習スタジオ
+# PHP Craft — PHP 8.5 / 8.6 総合学習スタジオ
 
-**PHP Craft** は、プログラミング言語 **PHP（PHP 8.x）** を環境構築から基礎文法、Web API 連携、アンチパターン対策、主要フレームワーク、ブラウザ上でのコード実行まで一貫して学べるインタラクティブな学習用 Web アプリケーションです。
+**PHP Craft** は、プログラミング言語 **PHP（PHP 8.5 / 8.6）** を環境構築から基礎文法、Web API 連携、アンチパターン対策、主要フレームワーク、ブラウザ上でのコード実行まで一貫して学べるインタラクティブな学習用 Web アプリケーションです。
 
 ローカルに PHP をインストールする前からブラウザ内で実際にコードを動かして挙動を確かめられ、学習の進捗はダッシュボードでリアルタイムに可視化されます。
+
+---
+
+## 対応バージョン・最新 LTS 情報（2027年1月時点）
+
+| 対象 | 最新 / LTS バージョン | サポート・備考 |
+| :--- | :--- | :--- |
+| **PHP** | **PHP 8.6**（最新: `8.6.1`） / **PHP 8.5**（推奨: `8.5.14`） | 各系統4年間サポート（8.6: 2030年末 / 8.5: 2029年末まで）。PHP 8.2 以前は EOL。 |
+| **Ubuntu LTS** | **Ubuntu 26.04 LTS** (*Resolute Raccoon*) | 標準リポジトリに **PHP 8.5** を同梱（2031年5月まで標準サポート）。別系統は `packages.sury.org` を利用。 |
+| **Laravel** | **Laravel 13** | PHP 8.3–8.6 対応（セキュリティ修正 2028年3月まで）。LTS なし（年次リリース）。 |
+| **Symfony** | **Symfony 7.4 LTS** / **Symfony 8.2** | 7.4 LTS は PHP 8.2+（セキュリティ修正 2029年11月まで）。8.x は PHP 8.4+ 必須。 |
+| **CakePHP** | **CakePHP 5.4** | PHP 8.1–8.5 対応（次期 6.x 開発中）。 |
+| **Slim** | **Slim 4.16** | PHP 7.4–8.6 対応・PSR-7 / PSR-15 準拠。 |
+| **CodeIgniter 4** | **CodeIgniter 4.7** | PHP 8.2+ 必須（`intl` / `mbstring` 必須）。 |
+| **Node.js**（本アプリ実行環境） | **Node.js 26 Active LTS** / **24 Maintenance LTS** | 26 LTS は 2029年4月まで、24 LTS は 2028年4月までサポート。 |
 
 ---
 
@@ -14,10 +29,11 @@
 - **おすすめ次ステップ**: 未完了のモジュールを優先順に表示し、ワンクリックで学習を再開できます。
 - **ローカル永続化**: 進捗・実行回数は `localStorage` に自動保存され、必要に応じて画面内から安全に初期化できます。
 
-### 2. PHP 8.3 環境構築ガイド (`環境構築`)
-- **OS・環境別の導入手順**: `macOS (Homebrew)`、`Windows (Winget / XAMPP)`、`Linux (Ubuntu / APT)`、`Docker (推奨・実務向け)` の4環境を切り替えて、コピー可能なインストール手順を確認できます。
-- **対話型 `php.ini` コンフィギュレータ**: 「開発環境 (Local)」と「本番環境 (Production)」の切り替えや、`date.timezone`・`memory_limit`・`upload_max_filesize`・`opcache.enable` を調整すると、設定スニペットがリアルタイムに生成されます。
-- **周辺ツール解説**: Composer によるパッケージ管理と PSR-4 オートロード、`php -S` ビルトインサーバー起動、VS Code 推奨拡張機能（PHP Intelephense）を紹介しています。
+### 2. PHP 8.5 / 8.6 環境構築ガイド (`環境構築`)
+- **公式サポート・ライフサイクル早見表**: PHP 8.6 / 8.5（アクティブ）、8.4 / 8.3（セキュリティ修正のみ）、8.2 以前（EOL）のサポート期限と位置づけを確認できます。
+- **OS・環境別の導入手順**: `macOS (Homebrew)`、`Windows (Winget / WSL2)`、`Linux (Ubuntu 26.04 LTS / APT)`、`Docker (推奨・実務向け)` の4環境を切り替えて、コピー可能なインストール手順を確認できます。
+- **対話型 `php.ini` コンフィギュレータ**: PHP 8.4+ 準拠（非推奨となった `E_STRICT` を除外）で、「開発環境 (Local)」と「本番環境 (Production)」の切り替えや、`date.timezone`・`memory_limit`・`upload_max_filesize`・`opcache.enable` を調整すると、設定スニペットがリアルタイムに生成されます。
+- **周辺ツール解説**: Composer 2 によるパッケージ管理と PSR-4 オートロード、`php -S` ビルトインサーバー起動、VS Code 推奨拡張機能（PHP Intelephense）を紹介しています。
 - **環境構築チェックリスト**: 4項目の完了チェックがダッシュボードの進捗に連動します。
 
 ### 3. PHP 基礎文法 & Web API 実践 (`文法・API`)
@@ -49,12 +65,12 @@
 - **コンパイラ / OPcache 最適化により解消された旧来の定説（6選）**: ダブルクォート変数展開 vs シングルクォート連結（`ROPE` / `FAST_CONCAT`）、`count()` / `strlen()` の専用オペコード化、配列の値渡し（Copy-on-Write により不要な参照渡し `&$arr` は逆効果）、`++$i` vs `$i++`、定数畳み込み（Constant Folding）、名前空間内の組み込み関数呼び出し（条件付き最適化の境界）。
 
 ### 4. PHP 主要フレームワーク比較 (`フレームワーク`)
-代表的な5つの PHP フレームワークを詳細に比較しています。
-- **Laravel**（フルスタック・Eloquent ORM・Blade・Artisan CLI）
-- **Symfony**（エンタープライズ・Doctrine ORM・Twig・DIコンテナ / モジュラー設計）
-- **CakePHP**（設定より規約 CoC・Bake による高速 CRUD 生成）
-- **Slim**（マイクロフレームワーク・PSR-7 / PSR-15 準拠・軽量 REST API）
-- **CodeIgniter 4**（軽量 MVC・学習コストが低く高速動作）
+代表的な5つの PHP フレームワークを最新バージョン・LTS ポリシー・対応 PHP 要件とあわせて比較しています。
+- **Laravel 13**（フルスタック・Eloquent ORM・Blade・Artisan CLI / PHP 8.3–8.6）
+- **Symfony 7.4 LTS / 8.2**（エンタープライズ・Doctrine ORM・Twig・DIコンテナ / 7.4 LTS は2029年11月までサポート）
+- **CakePHP 5.4**（設定より規約 CoC・Bake による高速 CRUD 生成 / PHP 8.1–8.5）
+- **Slim 4.16**（マイクロフレームワーク・PSR-7 / PSR-15 準拠・軽量 REST API / PHP 7.4–8.6）
+- **CodeIgniter 4.7**（軽量 MVC・学習コストが低く高速動作 / PHP 8.2+）
 
 **用途別絞り込み**（SaaS・Webアプリ / 大規模・基幹システム / 高速 REST API / 小規模・学習向け）、**インストールコマンド & ルーティング実装コードの比較**、**比較マトリクス表** を備えています。
 
@@ -109,13 +125,14 @@
     ├── engine/
     │   └── phpInterpreter.ts         # ブラウザ内PHP 8教育用インタプリタ（字句解析・構文解析・評価器）
     ├── data/
-    │   └── phpContent.ts             # 環境構築・文法・API・アンチパターン・フレームワーク・サンドボックス用教材データ
+    │   ├── phpContent.ts             # 環境構築・ライフサイクル・文法・API・フレームワーク・サンドボックス用教材データ
+    │   └── performanceContent.ts     # アンチパターン・性能劣化・コンパイラ最適化データ（全18パターン）
     ├── components/
     │   ├── DashboardSection.tsx      # 学習進捗ダッシュボード
-    │   ├── SetupSection.tsx          # OS別インストール手順・php.iniコンフィギュレータ
+    │   ├── SetupSection.tsx          # ライフサイクル表・OS別インストール手順・php.iniコンフィギュレータ
     │   ├── CurriculumSection.tsx     # 基礎文法レッスン・APIガイド・対話型APIシミュレータ
     │   ├── PerformanceGuideView.tsx  # アンチパターン・性能劣化・コンパイラ最適化ガイド
-    │   ├── FrameworksSection.tsx     # 主要5フレームワーク比較・用途別フィルタ
+    │   ├── FrameworksSection.tsx     # 主要5フレームワーク比較・LTS/PHP要件・用途別フィルタ
     │   ├── SandboxSection.tsx        # 2ペイン構成のPHPコードサンドボックス
     │   ├── CodeBlock.tsx             # コピー・サンドボックス起動付きコード表示コンポーネント
     │   └── SafeImage.tsx             # フォールバック付き画像表示コンポーネント
@@ -127,7 +144,7 @@
 
 ## ローカル開発・ビルド手順
 
-Node.js（推奨 v20 以上）がインストールされた環境で以下を実行します。
+Node.js（推奨 v24 Maintenance LTS または v26 Active LTS 以上）がインストールされた環境で以下を実行します。
 
 ```bash
 # 1. 依存パッケージのインストール

@@ -145,6 +145,9 @@ export function FrameworksSection({
                     />
                   )}
                 </div>
+                <p className="text-xs font-mono text-indigo-700/90 tabular-nums">
+                  {fw.latestVersion}
+                </p>
                 <p className="text-xs text-slate-500 line-clamp-1">{fw.category}</p>
               </button>
             );
@@ -190,16 +193,28 @@ export function FrameworksSection({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 py-2">
             <div>
-              <p className="text-xs text-slate-500">ORM / DBアクセス</p>
-              <p className="text-sm font-semibold text-slate-900 mt-1">
-                {activeFramework.orm}
+              <p className="text-xs text-slate-500">最新バージョン / LTS</p>
+              <p className="text-sm font-semibold text-slate-900 mt-1 font-mono tabular-nums">
+                {activeFramework.latestVersion}
+              </p>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                {activeFramework.ltsSupport}
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">テンプレートエンジン</p>
+              <p className="text-xs text-slate-500">対応 PHP バージョン</p>
+              <p className="text-sm font-semibold text-slate-900 mt-1 font-mono tabular-nums">
+                {activeFramework.phpRequirement}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-slate-500">ORM / テンプレート</p>
               <p className="text-sm font-semibold text-slate-900 mt-1">
+                {activeFramework.orm}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
                 {activeFramework.templateEngine}
               </p>
             </div>
@@ -249,14 +264,14 @@ export function FrameworksSection({
         </div>
 
         <div className="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[760px]">
+          <table className="w-full text-left border-collapse min-w-[840px]">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
                 <th className="py-3.5 px-5">フレームワーク</th>
-                <th className="py-3.5 px-5">アーキテクチャ</th>
-                <th className="py-3.5 px-5">標準ORM</th>
-                <th className="py-3.5 px-5">テンプレート</th>
-                <th className="py-3.5 px-5">学習コスト</th>
+                <th className="py-3.5 px-4">最新 / LTS</th>
+                <th className="py-3.5 px-4">対応PHP</th>
+                <th className="py-3.5 px-4">標準ORM</th>
+                <th className="py-3.5 px-4">学習コスト</th>
                 <th className="py-3.5 px-5">代表的な適性</th>
               </tr>
             </thead>
@@ -274,10 +289,14 @@ export function FrameworksSection({
                   <td className="py-3.5 px-5 font-semibold text-slate-900 whitespace-nowrap">
                     {fw.name}
                   </td>
-                  <td className="py-3.5 px-5 text-slate-700">{fw.architecture}</td>
-                  <td className="py-3.5 px-5 text-slate-700">{fw.orm}</td>
-                  <td className="py-3.5 px-5 text-slate-700">{fw.templateEngine}</td>
-                  <td className="py-3.5 px-5 text-slate-700 whitespace-nowrap">
+                  <td className="py-3.5 px-4 font-mono text-xs text-slate-800 whitespace-nowrap tabular-nums">
+                    {fw.latestVersion}
+                  </td>
+                  <td className="py-3.5 px-4 font-mono text-xs text-slate-700 whitespace-nowrap tabular-nums">
+                    {fw.phpRequirement}
+                  </td>
+                  <td className="py-3.5 px-4 text-slate-700">{fw.orm}</td>
+                  <td className="py-3.5 px-4 text-slate-700 whitespace-nowrap">
                     {fw.learningCurve}
                   </td>
                   <td className="py-3.5 px-5 text-slate-600">{fw.bestFor}</td>
